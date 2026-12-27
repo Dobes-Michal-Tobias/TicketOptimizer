@@ -43,7 +43,7 @@ class Model {
 }
 
 // party = [[category, count]]; a category may repeat (person by person)
-function cover(highs, nHops, items, party, seconds) {
+function cover(highs, nHops, items, party, seconds, force) {
   const m = new Model();
   const covering = party.map(() => Array.from({ length: nHops }, () => []));
   const uses = items.map((o) => {   // { ticket, extra, seats: Map party index -> variable }
@@ -62,6 +62,7 @@ function cover(highs, nHops, items, party, seconds) {
     for (const [k, v] of seats) for (const h of o.hops) covering[k][h].push([v, 1]);
     return use;
   });
+  if (force) m.atLeast(uses.flatMap((u, i) => (items[i].id !== force ? [] : u.ticket == null ? [...u.seats.values()].map((v) => [v, 1]) : [[u.ticket, 1]])), 1);
   // one dog or bike per person holding the ticket it belongs to
   for (const key of new Set(items.filter((o) => o.needs.length).map((o) => `${o.cat}|${o.needs}`))) for (let h = 0; h < nHops; h++) {
     const along = [], holders = [], [cat, needs] = key.split("|");
@@ -99,16 +100,17 @@ function split(highs, nHops, count, stock, gaps) {   // stock: [offer, tickets]
 
 // party = { category: count }. Returns { total, bought: [{ offer, count, extra }],
 // people: [{ category, offers, count }], unknown: [[hop, category]], proven }.
-export function solve(ctx, hops, party, how = "app", only = null, seconds = 20) {
+// force: id of a ticket that has to be bought at least once.
+export function solve(ctx, hops, party, how = "app", only = null, seconds = 20, force = null) {
   const counts = Object.entries(party).filter(([, n]) => n > 0);
   if (!hops.length || !counts.length) return { total: 0, bought: [], people: [], unknown: [], proven: true };
-  return solveItems(ctx.highs, hops.length, offers(ctx, hops, counts.map(([c]) => c), how, only), counts, seconds);
+  return solveItems(ctx.highs, hops.length, offers(ctx, hops, counts.map(([c]) => c), how, only), counts, seconds, force);
 }
 
-export function solveItems(highs, nHops, items, counts, seconds = 20) {
+export function solveItems(highs, nHops, items, counts, seconds = 20, force = null) {
   const single = counts.flatMap(([c, n]) => Array.from({ length: n }, () => [c, 1]));
   for (const rows of [counts, single]) {
-    const { uses, x, unknown, proven } = cover(highs, nHops, items, rows, seconds);
+    const { uses, x, unknown, proven } = cover(highs, nHops, items, rows, seconds, force);
     const gaps = new Map();   // category -> hops without a known price
     unknown.forEach((vs, k) => vs.forEach((v, h) => {
       if (x[v]) gaps.set(rows[k][0], (gaps.get(rows[k][0]) ?? new Set()).add(h));

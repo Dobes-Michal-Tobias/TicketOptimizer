@@ -1,7 +1,9 @@
 // Open /tests/ in a browser. Hops are written directly, so no timetable is needed.
 import { trainKind } from "../js/coverage.js";
 import { solve, solveItems } from "../js/optimizer.js";
-import { load, makeHops, price, unpriced } from "../js/price.js";
+import { ideas } from "../js/ideas.js";
+import { fromLink, toLink } from "../js/link.js";
+import { load, makeHops, price, unpriced, variants } from "../js/price.js";
 import { ALONG, IN_KARTA, PEOPLE, dayOff, pay, tariffKm } from "../js/tariffs.js";
 import { clean, prague } from "../js/timetable.js";
 
@@ -176,6 +178,57 @@ test("spoje: bez chůze, bez dvojníků, v českém čase", () => {
   const got = clean([{ legs: [walk, train] }, { legs: [train] }]);
   same([got.length, got[0].dep], [1, "2027-01-09T08:56:00+01:00"]);
   same(prague("2027-07-09T07:56:00Z"), "2027-07-09T09:56:00+02:00");
+});
+
+test("nové kraje: cena jedné cesty na 20 km", () => {
+  const one = (t, party, how) => total([hop(WED, 9, 30, { km: 20, scopes: [t, `${t}-presah`], ends: [t === "idzk" ? "Zlínský kraj" : "x", "x"] })], party, how);
+  same(["duk", "idol", "ideska", "idpk", "odis", "idzk"].map((t) => [one(t, { dospely: 1 }), one(t, { dite: 1 })]),
+    [[44.1, 22], [40, 20], [43, 21], [92, 46], [46, 23], [46, 23]]);
+  same([one("duk", { senior: 1 }, "paper"), one("idol", { student: 1 }, "paper")], [25, 25]);
+});
+test("nové kraje: skupiny na celý den", () => {
+  const day = (t, party, only) => total(simple(70, [t], 3), party, "app", only);
+  same([day("duk", { dospely: 1, dite: 2 }), day("duk", { dospely: 2, dite: 4 }), day("duk", { dospely: 5 })], [250, 340, 510]);
+  same([day("idol", { dospely: 5 }), day("ideska", { dospely: 2, dite: 3 }), day("odis", { dospely: 5 }), day("idpk", { dospely: 2, dite: 3 })], [400, 345, 300, 280]);
+  same(day("ideska", { dospely: 3 }, (_, t) => t.id === "ideska-24-skupina"), 690);
+  same(day("odis", { dospely: 1, pes: 1 }), 200);
+});
+test("nové kraje: skutečné tratě", () => {
+  const at = (names, more) => makeHops(ctx, [[leg(more, names.map(([n, lat, lon], i) => [n, lat, lon, i * 20]))]]).map((h) => [...h.scopes].filter((s) => !/^cd|^sjt|presah/.test(s)).join());
+  const os = { label: "Os 1000", line: "" };
+  same(at([["Ústí nad Labem hl.n.", 50.6595, 14.0445], ["Děčín hl.n.", 50.7733, 14.2025]], os), ["duk"]);
+  same(at([["Liberec", 50.7617, 15.0466], ["Turnov", 50.5829, 15.1419]], os), ["idol"]);
+  same(at([["Liberec", 50.7617, 15.0466], ["Turnov", 50.5829, 15.1419]], { label: "R14 (R 100)", line: "R14" }), [""]);
+  same(at([["Plzeň hl.n.", 49.7434, 13.3885], ["Klatovy", 49.4007, 13.2919]], { label: "R16 (R 100)", line: "R16" }), ["idpk"]);
+  same(at([["Opava východ", 49.9353, 17.9089], ["Ostrava-Svinov", 49.8213, 18.2085]], { label: "R27 (R 100)", line: "R27" }), ["odis"]);
+  same(at([["České Budějovice", 48.9743, 14.4877], ["Tábor", 49.4118, 14.6773]], { label: "R17 (R 100)", line: "R17" }), ["ideska"]);
+  same(at([["Vsetín", 49.3381, 17.9919], ["Valašské Meziříčí", 49.4745, 17.9643]], os), ["idzk"]);
+});
+test("varianty: žádná není levnější a víkendová má důvod", () => {
+  const party = { dospely: 2, dite: 3 };
+  for (const day of [SAT, WED]) {
+    const hops = return_(day), best = total(hops, party), rows = variants(ctx, hops, party, "app");
+    ok(rows.length > 3 && rows.every((r) => r.total == null ? r.reason : r.total >= best - 0.01 && Math.abs(r.total - r.more - best) < 0.01), day);
+    if (day === SAT) ok(rows.some((r) => r.name === "24hodinová síťová 2+3 (až 5 osob)" && r.total === 230 + 490), "IREDO místo jednotlivých");
+    same(rows.some((r) => r.reason.includes("víkendu")), day === WED);
+  }
+});
+test("odkaz na výlet tam a zpátky", () => {
+  const cats = [...PEOPLE, ...ALONG], a = { name: "Brno, hl.n.", lat: 49.19037, lon: 16.61234 }, b = { name: "Svitavy", lat: 49.76008, lon: 16.47985 };
+  const trip = { start: a, goal: b, date: SAT, time: "08:00", trains: false, chosen: { dep: `${SAT}T08:02:00+01:00`, arr: `${SAT}T09:04:00+01:00` } };
+  const got = fromLink(toLink({ party: { dospely: 2, dite: 3, pes: 0 }, pay: "paper", trips: [trip, { ...trip, chosen: null }] }), cats);
+  same([got.party.dospely, got.party.dite, got.party.pes, got.pay, got.trips.length], [2, 3, 0, "paper", 2]);
+  same(got.trips[0], { start: a, goal: b, date: SAT, time: "08:00", trains: false, wanted: `${SAT}T08:02/${SAT}T09:04` });
+  same([fromLink("#x", cats), fromLink("#lide=dospely:2&cesta=nic", cats), fromLink("#lide=dospely:999&cesta=1,2,A|3,4,B|2027-01-09T08:00|vlaky|", cats).party.dospely], [null, null, 0]);
+});
+test("nevím, kam jet: z Brna", () => {
+  const spot = (name, lat, lon, minutes) => ({ name, lat, lon, minutes });
+  const arg = { start: spot("Brno hl.n.", 49.19037, 16.61234), via: null, date: SAT, party: { dospely: 2, dite: 3 }, pay: "app",
+    reached: [spot("Blansko", 49.35419, 16.6443, 25), spot("Letovice", 49.55645, 16.57076, 45), spot("Svitavy", 49.76008, 16.47985, 65), spot("Wien", 48.185, 16.377, 90)] };
+  const all = ideas(ctx, arg), jmk = all.find((x) => x.tariff === "IDS JMK");
+  same([jmk.total, jmk.stations.map((s) => s.name)], [230, ["Letovice", "Blansko"]]);
+  same(all.at(-1).stations.map((s) => s.name), ["Svitavy", "Letovice", "Blansko"]);
+  same(ideas(ctx, { ...arg, via: arg.reached[1] }).flatMap((x) => x.stations.map((s) => s.name)).includes("Blansko"), false);
 });
 
 // 56 trips across the country, priced by the original Python version (December 2026).

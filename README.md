@@ -23,6 +23,8 @@ Všechno běží v prohlížeči návštěvníka.
 | `js/coverage.js` | rozdělí cestu na úseky mezi zastávkami a určí, které tarify na nich platí |
 | `js/tariffs.js` | z tarifů vyrobí všechny jízdenky použitelné pro daný výlet |
 | `js/optimizer.js` | vybere nejlevnější sadu, která každému pokryje každý úsek (celočíselné programování, HiGHS) |
+| `js/ideas.js` | „Nevím, kam jet“: celodenní jízdenky kolem startu a stanice, kam se s nimi dá dojet |
+| `js/link.js` | odkaz na výlet (všechno je v adrese za `#`, na server se neposílá) |
 | `js/price.js`, `js/worker.js` | načtení dat a sestavení výsledku, mimo hlavní vlákno stránky |
 | `index.html`, `js/app.js`, `style.css` | web (Preact) |
 | `data/` | síť tratí a hranice krajů (OpenStreetMap), zóny IDS JMK, kilometrické ceníky; vyrábí `tools/build_data.py` |
@@ -41,11 +43,21 @@ Zásada: radši levnější jízdenku nenabídnout než poradit neplatnou. Co je
 | VDV | ano | odhad podle km | jen 24hodinová | ano |
 | PID | ano | **ne** | ve vlacích mimo Prahu | ano |
 | IDSOK | ano | **ne** | zdarma k síťové | zdarma k síťové |
+| DÚK (Ústecký) | ano | odhad podle km | ano | ano |
+| IDOL (Liberecký) | ano | odhad podle km | **ne** | **ne** |
+| IDESKA (Jihočeský) | ano | odhad podle km | ano | ano |
+| IDPK (Plzeňský) | ano | jen síťová na 240 minut | ano | ano |
+| ODIS (Moravskoslezský) | ano | odhad podle km, jen v aplikaci | ano | ano |
+| IDZK (Zlínský) | jen pro jednoho | odhad podle km | ano | **ne** |
+| IDOK (Karlovarský) | **ne**, jen jízdenky ČD | **ne** | – | – |
 | České dráhy | ano, regiony přibližně podle krajů | ano, včetně In Karty a skupinové slevy | ano | jen jednotlivě |
 | OneTicket | ano | ano, bez zpáteční a věrnostní slevy | ano | ano |
 
 - In Karta zlevňuje jen Flexi jízdenku ČD, v ostatních tarifech platí její držitel jako dospělý. Pořizovací cenu karty nepočítáme.
 - Kolo a pes, kteří smí jet jen k jízdence cestujícího (PID, IDSOK, VDV, OneTicket), se počítají nejvýš po jednom na člověka.
+- IDOK: ve vlacích platí jen 7denní a 30denní jízdenky. Přeshraniční EgroNet chybí, cenu v korunách jsme nenašli.
+- Chybí městské ceníky (Ostrava XXL, Plzeň, Zlín a další) a varianty regionálních jízdenek s Německem a Rakouskem.
+- V nových krajích radši vynecháváme sporné rychlíky a expresy (třeba Ex1 v ODIS, Ex7 v IDESKA).
 - Chybí slevy ZTP a ZTP/P, 1. třída a sleva pro lidi nad 70 let.
 - Nezná akční a vázané jízdenky ČD, předplatné ani ceny RegioJetu a Leo Expressu.
 - Autobusy mimo IDS JMK a PID: zařazení linky do systému jen odhaduje podle kraje.

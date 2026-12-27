@@ -58,6 +58,12 @@ export function clean(itineraries) {
   return [...best].sort(([a], [b]) => (a < b ? -1 : 1)).map(([, c]) => c);
 }
 
+// Stations reachable by train within the given minutes, waiting for the first train included.
+export async function reachable(start, when, minutes) {
+  const { all = [] } = await get("v1/one-to-all", { one: `${start.lat},${start.lon}`, time: fromPrague(when), maxTravelTime: minutes, transitModes: RAIL_MODES });
+  return all.map(({ place, duration }) => ({ name: place.name, lat: place.lat, lon: place.lon, minutes: duration }));
+}
+
 export async function connections(start, goal, when, trainsOnly) {
   const params = { fromPlace: `${start.lat},${start.lon}`, toPlace: `${goal.lat},${goal.lon}`, time: fromPrague(when),
     numItineraries: 5, maxPreTransitTime: 900, maxPostTransitTime: 900 };
