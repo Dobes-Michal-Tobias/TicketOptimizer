@@ -1,0 +1,73 @@
+// Loads the data and turns chosen connections into the result shown on the page.
+import loadHighs from "../vendor/highs.js";
+import { load as yaml } from "../vendor/js-yaml.js";
+import { makeGeo, makeHop } from "./coverage.js";
+import { solve } from "./optimizer.js";
+import { ALONG, prepare } from "./tariffs.js";
+
+const TARIFFS = ["cd", "idsok", "iredo", "jmk", "oneticket", "pid", "vdv"];
+
+async function get(path) {
+  const r = await fetch(new URL(`../${path}`, import.meta.url));
+  if (!r.ok) throw new Error(`Nepodařilo se načíst ${path}.`);
+  return path.endsWith(".json") ? r.json() : r.text();
+}
+
+export async function load() {
+  const [highs, regions, zones, network, cd, sjt, ...files] = await Promise.all([
+    loadHighs({ locateFile: (file) => new URL(`../vendor/${file}`, import.meta.url).href }),
+    ...["regions", "jmk_zones", "network", "cd_km", "oneticket_km"].map((name) => get(`data/${name}.json`)),
+    ...TARIFFS.map((name) => get(`tariffs/${name}.yaml`)),
+  ]);
+  return { highs, geo: makeGeo({ regions, zones, network }), tables: { cd_km: cd, oneticket_km: sjt }, tariffs: prepare(files.map((f) => yaml(f))) };
+}
+
+// journeys: [[leg]], leg: { mode, agency, line, label, stops: [{ name, lat, lon, arr, dep }] }
+export function makeHops(ctx, journeys) {
+  return journeys.flatMap((legs, journey) => legs.flatMap((leg) => leg.stops.slice(1).map((b, i) => {
+    const a = leg.stops[i];
+    return makeHop(ctx.geo, { ...leg, journey, a, b, dep: a.dep, arr: b.arr });
+  }))).sort((a, b) => a.start - b.start);
+}
+
+// Joins neighbouring hops: "Brno – Březová nad Svitavou".
+function stretches(hops, covered) {
+  const out = [];
+  for (const i of [...covered].sort((a, b) => a - b)) {
+    const h = hops[i], last = out.at(-1);
+    if (last?.last === i - 1 && hops[i - 1].journey === h.journey) Object.assign(last, { to: h.b.name, last: i });
+    else out.push({ from: h.a.name, to: h.b.name, last: i });
+  }
+  return out.map(({ from, to }) => ({ from, to }));
+}
+
+export function price(ctx, hops, party, how) {
+  const plan = solve(ctx, hops, party, how);
+  const bought = plan.bought.sort((a, b) => a.offer.hops[0] - b.offer.hops[0] || a.offer.tariff.localeCompare(b.offer.tariff));
+  const tickets = bought.map(({ offer: o, count, extra }) => {
+    const notes = new Set(o.hops.map((i) => hops[i].check[o.tariff]).filter(Boolean));
+    if (o.note) notes.add(o.note);
+    const people = new Set(bought.filter((b) => b.offer.tariff === o.tariff && !ALONG.includes(b.offer.cat)).flatMap((b) => b.offer.hops));
+    if (ALONG.includes(o.cat) && !o.hops.every((i) => people.has(i))) notes.add("lidé tu mají jízdenku jiného tarifu, ověř, že ji dopravce k ní uzná");
+    const users = {}, t = ctx.tariffs.get(o.tariff);
+    for (const p of plan.people) if (p.offers.includes(o)) users[p.category] = (users[p.category] ?? 0) + p.count;
+    return { tariff: t.name, name: o.name, count, extra, price: o.price, extraPrice: o.extra, total: o.price * count + o.extra * extra,
+      buy: t.buy, users, stretches: stretches(hops, o.hops), start: hops[o.hops[0]].dep, estimate: o.estimate, notes: [...notes].sort() };
+  });
+  const people = plan.people.map((p) => ({ category: p.category, count: p.count,
+    tickets: p.offers.map((o) => bought.findIndex((b) => b.offer === o)).sort((a, b) => a - b) }));
+  const unknown = Object.keys(party).map((category) => ({ category, stretches: stretches(hops, plan.unknown.filter(([, c]) => c === category).map(([h]) => h)) }))
+    .filter((u) => u.stretches.length);
+  const compare = (name, only) => {
+    const p = solve(ctx, hops, party, how, only);
+    return { name, total: p.unknown.length ? null : p.total };
+  };
+  const train = (tariff) => tariff === "cd" || tariff === "sjt";
+  return { total: plan.total, proven: plan.proven, tickets, people, unknown, compare: [
+    compare("Každý zvlášť, jednotlivé jízdenky ČD a OneTicket", (tariff, t) => train(tariff) && t.kind === "single"),
+    compare("Jen ČD a OneTicket včetně skupinových a celodenních", train)] };
+}
+
+// Carriers whose prices we do not know (Leo Express, RegioJet...).
+export const unpriced = (ctx, legs) =>
+  [...new Set(legs.filter((leg) => !makeHops(ctx, [[leg]]).every((h) => h.scopes.size)).map((leg) => leg.agency))].sort();
