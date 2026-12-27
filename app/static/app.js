@@ -6,7 +6,11 @@ const CATEGORIES = [
   ["mladez", "Mládež", "15–17", ["mládež", "mládež", "mládež"]],
   ["dite", "Děti", "6–14", ["dítě", "děti", "dětí"]],
   ["senior", "Senioři", "65+", ["senior", "senioři", "seniorů"]],
+  ["in25", "In Karta 25", "dospělý", ["dospělý s IN 25", "dospělí s IN 25", "dospělých s IN 25"]],
+  ["in50", "In Karta 50", "dospělý", ["dospělý s IN 50", "dospělí s IN 50", "dospělých s IN 50"]],
+  ["in100", "In Karta 100", "dospělý", ["dospělý s IN 100", "dospělí s IN 100", "dospělých s IN 100"]],
   ["kolo", "Kola", "", ["kolo", "kola", "kol"]],
+  ["pes", "Psi", "bez přepravky", ["pes", "psi", "psů"]],
 ];
 const forms = Object.fromEntries(CATEGORIES.map(([id, , , f]) => [id, f]));
 const many = (n, f) => `${n} ${n === 1 ? f[0] : n < 5 ? f[1] : f[2]}`;
@@ -145,7 +149,7 @@ let nextId = 1;
 const newTrip = (t = {}) => ({ id: nextId++, start: null, goal: null, date: tomorrow(), time: "08:00", trains: true, found: null, chosen: null, ...t });
 
 function App() {
-  const [party, setParty] = useState({ dospely: 2, student: 0, mladez: 0, dite: 3, senior: 0, kolo: 0 });
+  const [party, setParty] = useState({ ...Object.fromEntries(CATEGORIES.map(([id]) => [id, 0])), dospely: 2, dite: 3 });
   const [trips, setTrips] = useState([newTrip()]);
   const [pay, setPay] = useState("app");
   const [result, setResult] = useState(null);
@@ -155,7 +159,8 @@ function App() {
   useEffect(() => { api("tariffs").then(setTariffs).catch(() => {}); }, []);
   const changed = (f) => (x) => { setResult(null); f(x); };
   const setTrip = (id, t) => { setResult(null); setTrips((all) => all.map((x) => (x.id === id ? t : x))); };
-  const ready = trips.every((t) => t.chosen) && Object.values(party).some(Boolean);
+  const people = CATEGORIES.some(([id]) => party[id] && id !== "kolo" && id !== "pes");
+  const ready = trips.every((t) => t.chosen) && people;
   const count = async () => {
     setBusy(true); setError("");
     try { setResult(await api("price", { party, pay, journeys: trips.map((t) => t.chosen.legs) })); }
@@ -168,7 +173,7 @@ function App() {
     <h2>Kdo jede</h2>
     <div class="party">${CATEGORIES.map(([id, label, hint]) => html`<${Count} label=${label} hint=${hint} value=${party[id]}
       onChange=${changed((n) => setParty({ ...party, [id]: n }))} />`)}</div>
-    <p class="muted">Děti do 6 let jezdí zdarma, nezadávej je.</p>
+    <p class="muted">Děti do 6 let, vodicí a asistenční psi a psi v přepravce jezdí většinou zdarma, nezadávej je. In Karta platí jen pro dospělé; děti, studenti a senioři mají vlastní slevu.</p>
     <h2>Kudy</h2>
     ${trips.map((t, i) => html`<${Trip} key=${t.id} trip=${t} index=${i} onChange=${(x) => setTrip(t.id, x)}
       onRemove=${trips.length > 1 && (() => { setResult(null); setTrips(trips.filter((x) => x !== t)); })}
@@ -178,7 +183,7 @@ function App() {
       <button class="primary" disabled=${!ready || busy} onClick=${count}>${busy ? "Počítám…" : "Spočítat nejlevnější jízdenky"}</button>
       <label class="muted"><input type="checkbox" checked=${pay === "paper"} onChange=${changed((e) => setPay(e.target.checked ? "paper" : "app"))} /> jen papírové jízdenky</label>
     </div>
-    ${!ready && html`<p class="muted">Nejdřív u každé cesty najdi a vyber spoj.</p>`}
+    ${!ready && html`<p class="muted">${people ? "Nejdřív u každé cesty najdi a vyber spoj." : "Přidej aspoň jednoho člověka."}</p>`}
     ${error && html`<p class="error" role="alert">${error}</p>`}
     ${result && html`<${Result} data=${result} />`}
     <footer class="muted">
