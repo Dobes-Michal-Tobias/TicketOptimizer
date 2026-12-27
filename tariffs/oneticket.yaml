@@ -5,10 +5,12 @@ valid_from: 2026-12-13
 checked: 2026-12-27
 sources:
   - https://mf.gov.cz/assets/attachments/2026-10-06_Cenovy-vestnik-94-2026.pdf
-# chybí zpáteční jízdenka (sleva 5 %) a kolo (60 / 120 Kč, jen k jízdence OneTicket)
+# chybí zpáteční jízdenka (sleva 5 %) a věrnostní sleva 25 %
 tickets:
   - {id: sjt-den, name: "Síťová jednodenní", kind: pass, scope: sjt, validity: {days: 1},
      prices: {dospely: 1045, dite: 523, mladez: 523, student: 523, senior: 523}, estimate_reduced: true}
   - {id: sjt-7, name: "Síťová 7denní", kind: pass, scope: sjt, validity: {days: 7},
      prices: {dospely: 2304, dite: 1152, mladez: 1152, student: 1152, senior: 1152}, estimate_reduced: true}
   - {id: sjt-km, name: "Jednosměrná", kind: single, scope: sjt, by: km, data: oneticket_km, estimate: true}
+  - {id: sjt-pes, name: "Pes k jízdence OneTicket", kind: single, scope: sjt, by: km, columns: [pes], table: [[150, 1440, 36], [999, 1440, 60]], needs: [sjt]}
+  - {id: sjt-kolo, name: "Kolo k jízdence OneTicket", kind: single, scope: sjt, by: km, columns: [kolo], table: [[150, 1440, 60], [999, 1440, 120]], needs: [sjt]}

@@ -12,7 +12,7 @@ from scipy.optimize import Bounds, LinearConstraint, milp
 from scipy.sparse import coo_array
 
 from .coverage import Hop
-from .tariffs import Offer, offers
+from .tariffs import ALONG, Offer, offers
 
 UNKNOWN = 20_000   # penalty for a hop without any known ticket
 TIE = 0.01         # with equal price prefer fewer tickets
@@ -73,6 +73,15 @@ def _cover(n_hops: int, items: list[Offer], party: list[tuple[str, int]], second
         for k, v in group.items():
             for h in o.hops:
                 covering[k][h].append((v, 1))
+    # one dog or bike per person holding the ticket it belongs to
+    for needs in {o.needs for o in items if o.needs}:
+        for cat in {o.cat for o in items if o.needs == needs}:
+            for h in range(n_hops):
+                along = [(v, -1) for o, u in zip(items, uses) if o.needs == needs and o.cat == cat and h in o.hops for v in u[2].values()]
+                holders = [(v, 1) for o, u in zip(items, uses) if h in o.hops and {o.tariff, o.id} & set(needs)
+                           for k, v in u[2].items() if party[k][0] not in ALONG]
+                if along:
+                    m.at_least(holders + along, 0)
     unknown = {}
     for k, (_, n) in enumerate(party):
         for h in range(n_hops):

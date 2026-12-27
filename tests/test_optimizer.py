@@ -139,3 +139,55 @@ def test_tariff_files():
         for k in t["tickets"]:
             assert k["kind"] in ("pass", "group", "single", "progressive")
     assert pay([250, 230], "app") == 230 and pay([250, 230], "paper") == 250 and pay([None, 5], "paper") is None
+
+
+def simple(km=42, scopes=("cd", "sjt"), journeys=1):
+    return [Hop(j, Stop("a", 0, 0), Stop("b", 0, 0), WED + timedelta(hours=4 * j), WED + timedelta(hours=4 * j + 1), "R", "R", km, scopes=set(scopes))
+            for j in range(journeys)]
+
+
+def test_in_karta():
+    # 74 km: Flexi 172, with IN 25 129, with IN 50 86, IN 100 free
+    for cat, total in (("dospely", 172), ("in25", 129), ("in50", 86), ("in100", 0)):
+        assert solve(brno_svitavy(WED), {cat: 1}, only=lambda t, k: t == "cd").total == total
+    # elsewhere an adult like any other, also in a group ticket
+    regional = lambda t, k: t in ("jmk", "iredo")
+    for how in ("app", "paper"):
+        assert solve(there_and_back(SAT), {"in50": 2, "dite": 3}, how, regional).total == solve(there_and_back(SAT), {"dospely": 2, "dite": 3}, how, regional).total
+
+
+def test_dog_prices():
+    dog = lambda hops, how="app": solve(hops, {"dospely": 1, "pes": 1}, how).total - solve(hops, {"dospely": 1}, how).total
+    assert dog(simple(42)) == 30 and dog(simple(200)) == 50
+    # IDS JMK 10 zones 44, IREDO 17 km a quarter of 40 / 46 rounded down
+    assert solve(brno_svitavy(WED), {"dospely": 1, "pes": 1}, only=lambda t, k: t in ("jmk", "iredo")).total == 89 + 40 + 44 + 10
+    assert solve(brno_svitavy(WED), {"dospely": 1, "pes": 1}, "paper", lambda t, k: t in ("jmk", "iredo")).total == 89 + 46 + 44 + 11
+
+
+def test_dog_takes_a_seat_on_weekend():
+    hops = [h for h in there_and_back(SAT) if "jmk" in h.scopes]
+    assert solve(hops, {"dospely": 2, "pes": 1}).total == 230
+
+
+def test_free_dog_only_with_network_ticket():
+    hops = simple(30, ("idsok", "cd"), journeys=3)
+    plan = solve(hops, {"dospely": 1, "pes": 2, "kolo": 1})
+    # 201 for the person; one dog and one bike free, the second dog pays CD 3x 30
+    assert plan.total == 201 + 90 and not plan.unknown
+    # nobody has the network ticket, so the dog cannot go free
+    plan = solve(simple(10, ("idsok", "cd")), {"dospely": 1, "pes": 1})
+    assert plan.total == solve(simple(10, ("cd",)), {"dospely": 1}).total + 30
+
+
+def test_oneticket_dog_needs_oneticket():
+    sjt_dog = lambda t, k: k["id"] in ("cd-km", "sjt-pes")
+    assert solve(simple(), {"dospely": 1, "pes": 1}, only=sjt_dog).unknown == {(0, "pes")}
+    assert not solve(simple(), {"dospely": 1, "pes": 1}, only=lambda t, k: t == "sjt").unknown
+
+
+@pytest.mark.parametrize("scopes", ["jmk", "iredo iredo-presah", "vdv vdv-presah", "idsok", "pid pid-vnejsi", "cd", "sjt"])
+def test_every_category_has_a_price(scopes):
+    hop = simple(20, scopes.split())[0]
+    hop.zones, hop.ends = frozenset({"300", "310"}), ("Pardubický kraj" if "iredo" in scopes else "Kraj Vysočina",) * 2
+    plan = solve([hop], dict.fromkeys([*tariffs.PEOPLE, *tariffs.IN_KARTA, *tariffs.ALONG], 1))
+    assert not plan.unknown

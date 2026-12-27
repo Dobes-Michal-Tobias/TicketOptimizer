@@ -7,7 +7,7 @@ sources:
   - https://www.cd.cz/assets/info/cim-se-ridime/tarif-cd_1.pdf
   - https://www.cd.cz/typy-jizdenek/vnitrostatni-jizdenky/-25903/
   - https://www.cd.cz/typy-jizdenek/vnitrostatni-jizdenky/-25923/
-# chybí akční a vázané jízdenky (cena jen v e-shopu) a slevy s In Kartou
+# chybí akční a vázané jízdenky (cena jen v e-shopu)
 # kilometry bereme z délky kolejí v OpenStreetMap, od tarifních se liší zhruba o 1 km, proto estimate
 tickets:
   - {id: cd-den, name: "Celodenní jízdenka, celá ČR", kind: pass, scope: cd, validity: {days: 1},
@@ -18,6 +18,8 @@ tickets:
   - {id: cd-skupina, name: "Skupinová jízdenka", kind: progressive, scope: cd, by: km, data: cd_km, estimate: true, restricted: true, min: 2, max: 99,
      who: [dite, mladez, student, dospely, senior]}
   - {id: cd-kolo, name: "Kolo, jedna cesta", kind: single, scope: cd, by: km, columns: [kolo], table: [[150, 1440, 40], [999, 1440, 60]]}
+  - {id: cd-pes, name: "Pes, jedna cesta", kind: single, scope: cd, by: km, columns: [pes], table: [[150, 1440, 30], [999, 1440, 50]]}
+  - {id: cd-in100, name: "S aplikací IN 100 zdarma", kind: pass, scope: cd, validity: {days: 30}, prices: {in100: 0}}
 regional:   # celodenní / skupinová víkendová pro kraj
   Karlovarský kraj: [199, 299]
   Královéhradecký kraj: [229, 349]

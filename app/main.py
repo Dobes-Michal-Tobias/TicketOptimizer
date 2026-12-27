@@ -13,9 +13,9 @@ from pydantic import BaseModel, Field
 from . import timetable
 from .coverage import Hop, Stop, annotate
 from .optimizer import solve
-from .tariffs import load
+from .tariffs import ALONG, load
 
-Category = Literal["dite", "mladez", "student", "dospely", "senior", "kolo"]
+Category = Literal["dite", "mladez", "student", "dospely", "in25", "in50", "in100", "senior", "kolo", "pes"]
 
 
 class Place(BaseModel):
@@ -78,6 +78,9 @@ def price(hops: list[Hop], party: dict, pay: str) -> dict:
     for o, n, extra in sorted(plan.bought, key=lambda b: (min(b[0].hops), b[0].tariff)):
         by_offer[o] = len(tickets)
         checks = {hops[i].check[o.tariff] for i in o.hops if o.tariff in hops[i].check}
+        people_here = {i for p, _, _ in plan.bought if p.tariff == o.tariff and p.cat not in ALONG for i in p.hops}
+        if o.cat in ALONG and not o.hops <= people_here:
+            checks.add("lidé tu mají jízdenku jiného tarifu, ověř, že ji dopravce k ní uzná")
         users = Counter()
         for cat, held, count in plan.people:
             if o in held:
@@ -130,6 +133,8 @@ def create_app() -> FastAPI:
         party = {c: n for c, n in r.party.items() if n > 0}
         if not party or any(n > 60 for n in party.values()):
             raise HTTPException(422, "Zadej 1 až 60 cestujících v každé kategorii.")
+        if not party.keys() - set(ALONG):
+            raise HTTPException(422, "Kolo ani pes sám nejede, přidej aspoň jednoho člověka.")
         return price(make_hops(r.journeys), party, r.pay)
 
     @app.get("/api/tariffs")

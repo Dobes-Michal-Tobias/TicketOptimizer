@@ -6,7 +6,7 @@ checked: 2026-12-27
 sources:
   - https://pid.cz/wp-content/uploads/system/tarif_spp_historie/Tarif_PID_2026-01-01_komplet_d1_d2_d3_d4_d5_d6_d7_d8.pdf
   - https://pid.cz/wp-content/uploads/ke-stazeni/tiskoviny/2025/A4_rychliky_PID_2025-12.pdf
-# chybí jízdenky podle pásem a kolo (30 / 80 Kč, jen k jízdence PID)
+# chybí jízdenky podle pásem
 tickets:
   - {id: pid-vse, name: "24hodinová všepásmová", kind: pass, scope: pid, validity: {hours: 24},
      prices: {dospely: [315, 288], mladez: [315, 288], student: [315, 288]}}
@@ -23,3 +23,7 @@ tickets:
      price: [210, 190], seats: 3, max_of: [[1, [student, dospely, senior]], [2, [dite]]], who: [dite, student, dospely, senior]}
   - {id: pid-skupina-2, name: "Skupinová 2 dospělí + 4 děti (vnější pásma)", kind: group, scope: pid-vnejsi, validity: {days: 1, until: 4},
      price: [400, 370], seats: 6, max_of: [[2, [student, dospely, senior]], [4, [dite]]], who: [dite, student, dospely, senior]}
+  # jen k jízdence PID; mimo vlaky veze držitel 24hodinové psa zdarma, to zatím nerozlišujeme
+  - {id: pid-pes, name: "Pes", kind: pass, scope: pid, validity: {hours: 3}, prices: {pes: [25, 23]}, needs: [pid], note: "v autobusech a MHD je pes k 24hodinové jízdence zdarma"}
+  - {id: pid-kolo, name: "Kolo ve vlacích PID, 120 minut", kind: pass, scope: pid-vnejsi, validity: {hours: 2}, prices: {kolo: 30}, needs: [pid]}
+  - {id: pid-kolo-den, name: "Kolo ve vlacích PID, celý den", kind: pass, scope: pid-vnejsi, validity: {days: 1, until: 4}, prices: {kolo: 80}, needs: [pid]}

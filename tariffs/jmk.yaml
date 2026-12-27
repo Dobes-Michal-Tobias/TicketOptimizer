@@ -10,41 +10,41 @@ sources:
   - https://www.idsjmk.cz/a/turisti-preprava-kol.html
 tickets:
   - {id: jmk-den, name: "Jednodenní, všechny zóny", kind: pass, scope: jmk, validity: {hours: 24},
-     prices: {dospely: [250, 230], dite: [125, 115], mladez: [125, 115], student: [125, 115], senior: [125, 115], kolo: [80, 70]}}
+     prices: {dospely: [250, 230], dite: [125, 115], mladez: [125, 115], student: [125, 115], senior: [125, 115], kolo: [80, 70], pes: [125, 115]}}
   - {id: jmk-den-mimo-brno, name: "Jednodenní, zóny mimo Brno", kind: pass, scope: jmk-mimo-brno, validity: {hours: 24},
-     prices: {dospely: [200, 180], dite: [100, 90], mladez: [100, 90], student: [100, 90], senior: [100, 90]}}
+     prices: {dospely: [200, 180], dite: [100, 90], mladez: [100, 90], student: [100, 90], senior: [100, 90], pes: [100, 90]}}
   - {id: jmk-den-brno, name: "Jednodenní, Brno (100+101)", kind: pass, scope: jmk-brno, validity: {hours: 24},
-     prices: {dospely: 90, dite: 45}}
-  # o volnu platí základní jednodenní pro 5 osob, nejvýš 2 starší 15 let; místo osoby může jet kolo
+     prices: {dospely: 90, dite: 45, pes: 45}}
+  # o volnu platí základní jednodenní pro 5 osob, nejvýš 2 starší 15 let; místo dítěte může jet kolo nebo pes
   - {id: jmk-skupina, name: "Jednodenní, všechny zóny (volný den, až 5 osob)", kind: group, scope: jmk, validity: {hours: 24}, when: volno,
-     price: [250, 230], seats: 5, max_of: [[2, [mladez, student, dospely, senior]]], who: [dite, mladez, student, dospely, senior, kolo]}
+     price: [250, 230], seats: 5, max_of: [[2, [mladez, student, dospely, senior]]], who: [dite, mladez, student, dospely, senior, kolo, pes]}
   - {id: jmk-skupina-mimo-brno, name: "Jednodenní, zóny mimo Brno (volný den, až 5 osob)", kind: group, scope: jmk-mimo-brno, validity: {hours: 24}, when: volno,
-     price: [200, 180], seats: 5, max_of: [[2, [mladez, student, dospely, senior]]], who: [dite, mladez, student, dospely, senior, kolo]}
+     price: [200, 180], seats: 5, max_of: [[2, [mladez, student, dospely, senior]]], who: [dite, mladez, student, dospely, senior, kolo, pes]}
   - {id: jmk-skupina-brno, name: "Jednodenní, Brno (volný den, až 5 osob)", kind: group, scope: jmk-brno, validity: {hours: 24}, when: volno,
-     price: 90, seats: 5, max_of: [[2, [mladez, student, dospely, senior]]], who: [dite, mladez, student, dospely, senior, kolo]}
+     price: 90, seats: 5, max_of: [[2, [mladez, student, dospely, senior]]], who: [dite, mladez, student, dospely, senior, kolo, pes]}
   - {id: jmk-3dny, name: "Třídenní, všechny zóny", kind: pass, scope: jmk, validity: {days: 3},
      prices: {dospely: 420, dite: 210}}
   - {id: jmk-5dni, name: "Pětidenní, všechny zóny", kind: pass, scope: jmk, validity: {days: 5},
      prices: {dospely: 640, dite: 320}}
   - {id: jmk-kolo-240, name: "Kolo, jedna cesta (240 min)", kind: single, scope: jmk, by: zones,
      columns: [kolo], table: [[999, 240, 40]]}
-  # zlevněná A pro děti; ostatním slevovým skupinám počítáme dražší B, která platí bez omezení i v Brně
+  # zlevněná A pro děti a psy; ostatním slevovým skupinám počítáme dražší B, která platí bez omezení i v Brně
   - id: jmk-zony
     name: Jednorázová
     kind: single
     scope: jmk
     by: zones
-    columns: [dospely, dite, mladez, student, senior]
+    columns: [dospely, dite, mladez, student, senior, pes]
     table:
-      - [2, 60, 25, 12, 25, 25, 25]
-      - [3, 90, 33, 16, 31, 31, 31]
-      - [4, 90, 41, 20, 35, 35, 35]
-      - [5, 120, 49, 24, 39, 39, 39]
-      - [6, 120, 57, 28, 43, 43, 43]
-      - [7, 150, 65, 32, 47, 47, 47]
-      - [8, 150, 73, 36, 51, 51, 51]
-      - [9, 180, 81, 40, 55, 55, 55]
-      - [10, 180, 89, 44, 59, 59, 59]
-      - [11, 210, 97, 48, 63, 63, 63]
-      - [12, 210, 105, 52, 67, 67, 67]
-      - [999, 240, 113, 56, 71, 71, 71]
+      - [2, 60, 25, 12, 25, 25, 25, 12]
+      - [3, 90, 33, 16, 31, 31, 31, 16]
+      - [4, 90, 41, 20, 35, 35, 35, 20]
+      - [5, 120, 49, 24, 39, 39, 39, 24]
+      - [6, 120, 57, 28, 43, 43, 43, 28]
+      - [7, 150, 65, 32, 47, 47, 47, 32]
+      - [8, 150, 73, 36, 51, 51, 51, 36]
+      - [9, 180, 81, 40, 55, 55, 55, 40]
+      - [10, 180, 89, 44, 59, 59, 59, 44]
+      - [11, 210, 97, 48, 63, 63, 63, 48]
+      - [12, 210, 105, 52, 67, 67, 67, 52]
+      - [999, 240, 113, 56, 71, 71, 71, 56]

@@ -12,3 +12,5 @@ tickets:
      prices: {dospely: [225, 201], dite: [78, 72], mladez: [78, 72], student: [78, 72], senior: [44, 38]}}
   - {id: idsok-7, name: "7denní síťová", kind: pass, scope: idsok, validity: {days: 7},
      prices: {dospely: [null, 1170], dite: [null, 350], mladez: [null, 350], student: [null, 350], senior: [null, 235]}}
+  # síťová opravňuje k bezplatné přepravě jednoho kola a psa (tarif, díl o síťové jízdence)
+  - {id: idsok-s-sebou, name: "Kolo nebo pes k síťové jízdence zdarma", kind: pass, scope: idsok, validity: {days: 7}, prices: {kolo: 0, pes: 0}, needs: [idsok-24, idsok-7]}

@@ -13,6 +13,9 @@ from .coverage import DATA, KRAJE, LOCAL, NO_CD_LOCAL, Hop
 
 TARIFFS = Path(__file__).resolve().parent.parent / "tariffs"
 PEOPLE = ["dite", "mladez", "student", "dospely", "senior"]
+IN_KARTA = {"in25": "in25", "in50": "in50", "in100": "zakladni"}   # adults with a CD card -> their column in cd_km.json
+ADULTS = ["dospely", *IN_KARTA]
+ALONG = ["kolo", "pes"]      # what travels with somebody
 
 
 @dataclass(frozen=True)
@@ -31,6 +34,19 @@ class Offer:
     extra_max: int = 0
     estimate: bool = False
     note: str = ""
+    needs: tuple = ()        # valid only next to a person with a ticket of this tariff or id
+
+
+def with_in_karta(t: dict) -> dict:
+    """In Karta holders pay like any other adult unless the ticket says otherwise."""
+    more = lambda cats: [*cats, *(c for c in IN_KARTA if c not in cats)] if "dospely" in cats else cats
+    if "prices" in t and "dospely" in t["prices"]:
+        t["prices"] = {c: t["prices"]["dospely"] for c in IN_KARTA} | t["prices"]
+    if "who" in t:
+        t["who"] = more(t["who"])
+    if "max_of" in t:
+        t["max_of"] = [[n, more(cats)] for n, cats in t["max_of"]]
+    return t
 
 
 @cache
@@ -47,6 +63,7 @@ def load() -> dict:
                 {"id": f"cd-vikend-{short}", "name": f"Skupinová víkendová, region {short} (až 5 osob)", "kind": "group",
                  "scope": scope, "validity": {"days": 1}, "when": "volno", "price": group, "seats": 5,
                  "max_of": [[2, PEOPLE[1:]]], "who": PEOPLE, "note": note}]
+        t["tickets"] = [with_in_karta(k) for k in t["tickets"]]
         out[t["id"]] = t
     return out
 
@@ -124,8 +141,9 @@ def single_prices(t: dict, part: list[Hop], how: str):
         if km > 600:
             return None
         table = km_table(t["data"])
-        full, reduced = table["zakladni"][km - 1], table["zvyhodnene"][km - 1]
-        return {c: full if c == "dospely" else reduced for c in PEOPLE}
+        prices = {c: table["zakladni" if c == "dospely" else "zvyhodnene"][km - 1] for c in PEOPLE}
+        # OneTicket has no In Karta column, holders pay the full price there
+        return prices | {c: table.get(column, table["zakladni"])[km - 1] for c, column in IN_KARTA.items()}
     size = km if t["by"] == "km" else max(2, len(frozenset().union(*(h.zones for h in part))))
     minutes = (part[-1].arr - part[0].dep).total_seconds() / 60
     # a longer trip than the ticket lasts: buy the first one that lasts long enough
@@ -134,8 +152,12 @@ def single_prices(t: dict, part: list[Hop], how: str):
         return None
     if t.get("halves"):
         full = pay(row[2], how)
-        return {c: full if c == "dospely" else full / 2 for c in t["columns"]}
-    return dict(zip(t["columns"], row[2:]))
+        prices = {c: full if c == "dospely" else full / 2 for c in t["columns"]}
+        if t.get("quarter"):   # paper tickets are rounded down to whole crowns
+            prices |= {c: full // 4 if how == "paper" else full / 4 for c in t["quarter"]}
+    else:
+        prices = {c: pay(p, how) for c, p in zip(t["columns"], row[2:])}
+    return with_in_karta({"prices": prices})["prices"]
 
 
 def offers(hops: list[Hop], cats: set[str], how: str = "app", only=None) -> list[Offer]:
@@ -145,14 +167,15 @@ def offers(hops: list[Hop], cats: set[str], how: str = "app", only=None) -> list
         for t in tariff["tickets"]:
             if only and not only(tariff["id"], t):
                 continue
-            base = dict(tariff=tariff["id"], id=t["id"], name=t["name"], estimate=t.get("estimate", False), note=t.get("note", ""))
+            base = dict(tariff=tariff["id"], id=t["id"], name=t["name"], estimate=t.get("estimate", False), note=t.get("note", ""),
+                        needs=tuple(t.get("needs", ())))
             group = dict(who=tuple(t.get("who", ())), max_of=tuple((n, tuple(c)) for n, c in t.get("max_of", ())))
             if t["kind"] == "pass":
                 for s in windows(hops, t):
                     for c in cats & t["prices"].keys():
                         p = pay(t["prices"][c], how)
                         if p is not None:
-                            est = base["estimate"] or (t.get("estimate_reduced", False) and c != "dospely")
+                            est = base["estimate"] or (t.get("estimate_reduced", False) and c not in ADULTS)
                             out.append(Offer(**{**base, "estimate": est}, price=p, hops=s, cat=c))
             elif t["kind"] == "group":
                 p = pay(t["price"], how)
@@ -181,6 +204,6 @@ def prune(items: list[Offer]) -> list[Offer]:
     personal, keep = {}, [o for o in items if not o.cat]
     for o in sorted((o for o in items if o.cat), key=lambda o: (o.price, -len(o.hops))):
         kept = personal.setdefault(o.cat, [])
-        if not any(o.hops <= k.hops for k in kept):
+        if not any(o.hops <= k.hops and k.needs in ((), o.needs) for k in kept):
             kept.append(o)
     return keep + [o for kept in personal.values() for o in kept]
