@@ -54,7 +54,7 @@ export function price(ctx, hops, party, how) {
     const from = new Date(ctx.tariffs.get(o.tariff).valid_from).toISOString().slice(0, 10);
     if (hops[o.hops[0]].dep.slice(0, 10) < from) notes.add(`počítáme s ceníkem platným až od ${from.split("-").reverse().map(Number).join(". ")}`);
     const people = new Set(bought.filter((b) => b.offer.tariff === o.tariff && !ALONG.includes(b.offer.cat)).flatMap((b) => b.offer.hops));
-    if (ALONG.includes(o.cat) && !o.hops.every((i) => people.has(i))) notes.add("lidé tu mají jízdenku jiného tarifu, ověř, že ji dopravce k ní uzná");
+    if (ALONG.includes(o.cat) && !o.hops.every((i) => people.has(i))) notes.add("lidé tu mají jízdenku jiného tarifu, ověřte, že ji dopravce k ní uzná");
     const users = {}, t = ctx.tariffs.get(o.tariff);
     for (const p of plan.people) if (p.offers.includes(o)) users[p.category] = (users[p.category] ?? 0) + p.count;
     return { tariff: t.name, name: o.name, count, extra, price: o.price, extraPrice: o.extra, total: o.price * count + o.extra * extra,

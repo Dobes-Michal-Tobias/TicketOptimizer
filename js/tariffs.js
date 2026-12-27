@@ -22,7 +22,7 @@ export function prepare(files) {
   for (const { regional = {}, ...t } of files) {
     const tickets = [...t.tickets];
     for (const [region, [one, group]] of Object.entries(regional)) {
-      const note = "platí na tratích podle mapy ČD, ověř hraniční úseky";
+      const note = "platí na tratích podle mapy ČD, ověřte hraniční úseky";
       const scope = `cd-${region}`, short = region.replace("Kraj ", "").replace(" kraj", "");
       tickets.push(
         { id: `cd-den-${short}`, name: `Celodenní jízdenka, region ${short}`, kind: "pass", scope, validity: { days: 1 },

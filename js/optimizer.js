@@ -80,7 +80,7 @@ function cover(highs, nHops, items, party, seconds, force) {
     return v;
   }));
   const { x, proven } = m.solve(highs, seconds);
-  if (!x) throw new Error("Výpočet nestihl najít žádné řešení, zkus kratší výlet.");
+  if (!x) throw new Error("Výpočet nestihl najít žádné řešení, zkuste kratší výlet.");
   return { uses, x, unknown, proven };
 }
 

@@ -13,7 +13,7 @@ const both = (a, b) => new Set([...a].filter((x) => b.has(x)));
 export function ideas(ctx, { start, via, reached, date, party, pay }) {
   const { geo } = ctx, from = geo.near(start.lat, start.lon, 1500), over = via && geo.near(via.lat, via.lon, 1500);
   if (from == null) throw new Error("Výlety umím navrhnout jen ze železniční stanice.");
-  if (via && over == null) throw new Error("Místo, přes které chceš jet, musí být železniční stanice.");
+  if (via && over == null) throw new Error("Místo, přes které chcete jet, musí být železniční stanice.");
   const at = (hour) => `${date}T${hour}:00:00+01:00`, name = (i) => geo.stations[i][0];
   // stops as the timetable places them; the zones are assigned by them
   const stops = new Map([[from, start]]);

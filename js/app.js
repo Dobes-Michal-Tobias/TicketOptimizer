@@ -30,7 +30,7 @@ worker.onmessage = ({ data }) => {
   data.error ? reject(new Error(data.error)) : resolve(data.result);
 };
 worker.onerror = () => {
-  for (const { reject } of waiting.values()) reject(new Error("Výpočet se v tomhle prohlížeči nespustil. Zkus ho aktualizovat."));
+  for (const { reject } of waiting.values()) reject(new Error("Výpočet se v tomhle prohlížeči nespustil. Zkuste ho aktualizovat."));
   waiting.clear();
 };
 const calculate = (call, arg) => new Promise((resolve, reject) => {
@@ -102,7 +102,7 @@ function Trip({ trip, index, onChange, onRemove, onReturn }) {
       ${onRemove && html`<button class="link" onClick=${onRemove}>Odebrat</button>`}
     </div>
     ${error && html`<p class="error" role="alert">${error}</p>`}
-    ${trip.found && !trip.found.length && html`<p class="muted">V tu dobu nic nejede. Zkus jiný čas nebo povol autobusy.</p>`}
+    ${trip.found && !trip.found.length && html`<p class="muted">V tu dobu nic nejede. Zkuste jiný čas nebo povolte autobusy.</p>`}
     ${trip.moved && trip.chosen && html`<p class="warn">Spoj z odkazu už v jízdním řádu není, vybral jsem jiný.</p>`}
     ${trip.found?.length > 0 && html`<div class="choices">${trip.found.map((c) => html`
       <button aria-pressed=${c === trip.chosen} onClick=${() => onChange({ ...trip, moved: false, chosen: c })}>
@@ -150,7 +150,7 @@ function Share({ link }) {
   const [state, setState] = useState("");
   const copy = async () => {
     try { await navigator.clipboard.writeText(link); setState("Zkopírováno."); }
-    catch { setState("Zkopíruj odkaz z adresního řádku."); }
+    catch { setState("Zkopírujte odkaz z adresního řádku."); }
   };
   return html`<div class="row"><button onClick=${copy}>Zkopírovat odkaz na výlet</button> <span class="muted" role="status">${state}</span></div>`;
 }
@@ -171,7 +171,7 @@ function Result({ data, variants, link }) {
       <strong>${t.tariff}: ${t.name}</strong>
       <b class="price">${t.estimate ? "≈ " : ""}${czk(t.total)}</b>
       <div>${t.parts.map((p) => html`<p>${p.count}× ${czk(p.price)}${p.extra ? ` + ${p.extra}× ${czk(p.extraPrice)}` : ""} (${who(p.users)})</p>`)}</div>
-      <div class="muted">${places(t.stretches)}. Platnost od ${day(t.start)} ${clock(t.start)}. Koupíš: ${t.buy}.</div>
+      <div class="muted">${places(t.stretches)}. Platnost od ${day(t.start)} ${clock(t.start)}. Koupíte: ${t.buy}.</div>
       ${t.notes.map((n) => html`<div class="warn">Pozor: ${n}.</div>`)}
     </li>`)}</ol>
     ${several && html`<h2>Kdo pojede na co</h2>
@@ -181,7 +181,7 @@ function Result({ data, variants, link }) {
     <table class="compare"><tbody>${data.compare.map((c) => html`<tr><th scope="row">${c.name}</th><td>${c.total == null ? "nejde" : czk(c.total)}</td></tr>`)}</tbody></table>
     <h2>Proč ne jiná jízdenka</h2>
     <${Variants} rows=${variants} total=${data.total} />
-    <p class="muted">Ceny s ≈ jsou odhad podle vzdálenosti. Akční a vázané jízdenky ČD nepočítáme, před nákupem je zkontroluj v aplikaci Můj vlak.</p>
+    <p class="muted">Ceny s ≈ jsou odhad podle vzdálenosti. Akční a vázané jízdenky ČD nepočítáme, před nákupem je zkontrolujte v aplikaci Můj vlak.</p>
   </section>`;
 }
 
@@ -221,13 +221,13 @@ function Ideas({ party, pay, people, onPick }) {
       ${q.via && html`<button class="link" onClick=${() => set({ via: null })}>Zrušit místo přes</button>`}
     </div>
     ${error && html`<p class="error" role="alert">${error}</p>`}
-    ${found && !found.length && html`<p class="muted">Nic jsem nenašel. Zkus delší dobu, jiný čas nebo vynech místo přes.</p>`}
+    ${found && !found.length && html`<p class="muted">Nic jsem nenašel. Zkuste delší dobu, jiný čas nebo vynechte místo přes.</p>`}
     ${found?.length > 0 && html`<p class="muted">Celodenní jízdenky pro vás všechny. Počítám s osobními a spěšnými vlaky na nejrychlejší trati; po výběru cíle najdu spoje a cenu spočítám přesně.</p>
     <ol class="tickets">${found.map((x, i) => html`<li>
       <strong>${x.tariff}</strong><b class="price">${czk(x.total)}</b>
       <div>${x.tickets.map((t) => html`<p>${t.count}× ${t.name}</p>`)}
         ${x.missing.length > 0 && html`<p class="warn">Bez ceny: ${x.missing.map((c) => forms[c][1]).join(", ")}.</p>`}</div>
-      <div class="muted">Dojedeš do ${x.stations.length} ${x.stations.length === 1 ? "stanice" : "stanic"}. Vyber cíl:</div>
+      <div class="muted">Dojedete do ${x.stations.length} ${x.stations.length === 1 ? "stanice" : "stanic"}. Vyberte cíl:</div>
       <div class="goals">${(open === i ? x.stations : x.stations.slice(0, 8)).map((s) => html`<button onClick=${() => onPick(q, s)}>${s.name} <span class="muted">${s.minutes} min</span></button>`)}
         ${x.stations.length > 8 && open !== i && html`<button class="link" onClick=${() => setOpen(i)}>všechny stanice</button>`}</div>
     </li>`)}</ol>`}
@@ -291,7 +291,7 @@ function App() {
   useEffect(() => {
     if (location.hash.length < 2) return;
     const plan = fromLink(location.hash, CATEGORIES.map(([id]) => id));
-    plan ? open(plan) : setError("Odkaz na výlet je poškozený, zadej cestu ručně.");
+    plan ? open(plan) : setError("Odkaz na výlet je poškozený, zadejte cestu ručně.");
   }, []);
   const pick = (q, goal) => open({ party, pay, trips: [{ start: q.start, goal, date: q.date, time: q.time }, { start: goal, goal: q.start, date: q.date, time: "16:00" }] });
   // the full page continues where the embedded one is
@@ -300,11 +300,11 @@ function App() {
     ${embedded ? html`<p class="full"><a target="_blank" rel="noopener" href=${full}>Otevřít přes celou stránku ↗</a></p>`
     : html`<h1>Jízdenky pro partu</h1>
     <p class="muted">Nejlevnější kombinace krajských, skupinových a celodenních jízdenek na celý výlet.</p>`}
-    <p class="beta"><strong>Beta verze</strong> Nástroj se může splést. Cenu a platnost jízdenek si před nákupem ověř u dopravce.</p>
+    <p class="beta"><strong>Beta verze</strong> Nástroj se může splést. Cenu a platnost jízdenek si před nákupem ověřte u dopravce.</p>
     <h2>Kdo jede</h2>
     <div class="party">${CATEGORIES.map(([id, label, hint]) => html`<${Count} label=${label} hint=${hint} value=${party[id]}
       onChange=${changed((n) => setParty({ ...party, [id]: n }))} />`)}</div>
-    <p class="muted">Děti do 6 let, vodicí a asistenční psi a psi v přepravce jezdí většinou zdarma, nezadávej je. In Karta platí jen pro dospělé; děti, studenti a senioři mají vlastní slevu.</p>
+    <p class="muted">Děti do 6 let, vodicí a asistenční psi a psi v přepravce jezdí většinou zdarma, nezadávejte je. In Karta platí jen pro dospělé; děti, studenti a senioři mají vlastní slevu.</p>
     <h2>Kudy</h2>
     ${SHOW_IDEAS && html`<div class="modes"><button aria-pressed=${mode === "trip"} onClick=${() => setMode("trip")}>Vím, kam jedu</button>
       <button aria-pressed=${mode === "ideas"} onClick=${() => setMode("ideas")}>Nevím, kam jet</button></div>
@@ -318,7 +318,7 @@ function App() {
       <button class="primary" disabled=${!ready || busy} onClick=${() => count()}>${busy ? "Počítám…" : "Spočítat nejlevnější jízdenky"}</button>
       <label class="muted"><input type="checkbox" checked=${pay === "paper"} onChange=${changed((e) => setPay(e.target.checked ? "paper" : "app"))} /> jen papírové jízdenky</label>
     </div>
-    ${!ready && !busy && html`<p class="muted">${people ? "Nejdřív u každé cesty najdi a vyber spoj." : "Přidej aspoň jednoho člověka."}</p>`}
+    ${!ready && !busy && html`<p class="muted">${people ? "Nejdřív u každé cesty najděte a vyberte spoj." : "Přidejte aspoň jednoho člověka."}</p>`}
     ${error && html`<p class="error" role="alert">${error}</p>`}
     ${result && html`<${Result} key=${result.link} ...${result} variants=${variants} />`}
     </div>

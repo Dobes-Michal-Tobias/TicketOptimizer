@@ -9,10 +9,10 @@ async function get(path, params) {
   const url = `${URL_}/${path}?${new URLSearchParams(params)}`;
   if (!answers.has(url)) {
     const r = await fetch(url, { referrerPolicy: "no-referrer-when-downgrade", signal: AbortSignal.timeout(25000) }).catch(() => {
-      throw new Error("Jízdní řády (Transitous) teď neodpovídají, zkus to za chvíli.");
+      throw new Error("Jízdní řády (Transitous) teď neodpovídají, zkuste to za chvíli.");
     });
-    if (!r.ok) throw new Error(r.status === 429 ? "Moc dotazů na jízdní řády najednou, počkej minutu."
-      : "Jízdní řády (Transitous) hlásí chybu, zkus jiné zadání.");
+    if (!r.ok) throw new Error(r.status === 429 ? "Moc dotazů na jízdní řády najednou, počkejte minutu."
+      : "Jízdní řády (Transitous) hlásí chybu, zkuste jiné zadání.");
     answers.set(url, await r.json());
   }
   return answers.get(url);

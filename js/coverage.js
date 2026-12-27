@@ -194,7 +194,7 @@ export function makeHop(geo, { journey, a, b, dep, arr, label = "", mode, agency
   } else if (!["COACH", "WALK", "AIRPLANE", "FERRY"].includes(mode)) {
     valid = new Set(["jmk", ...Object.keys(KRAJE)]);
     const home = Object.entries({ "IDS JMK": "jmk", PID: "pid", "Pražská integrovaná": "pid" }).find(([k]) => agency.includes(k))?.[1];
-    for (const t of valid) if (t !== home) hop.check[t] = `ověř, že linka ${line} jezdí v tomto systému`;
+    for (const t of valid) if (t !== home) hop.check[t] = `ověřte, že linka ${line} jezdí v tomto systému`;
   }
 
   // IDS JMK by the zones of the stops, the others by regions
