@@ -10,6 +10,8 @@ Jeden soubor = jeden tarif. Ceny se mění jen tady (a v `data/*_km.json`), nikd
   - `pass`: časová jízdenka pro jednoho,
   - `group`: časová jízdenka pro víc lidí (`seats`, `max_of` = nejvýš tolik míst pro dané kategorie),
   - `single`: jedna cesta bez přerušení, cena podle `by` (`zones` nebo `km`) z tabulky `[do, minut, cena…]`.
+- `zlevnene` ve sloupcích tabulky: cena pro všechny kategorie, které nemají vlastní sloupec (děti, mládež, studenti, senioři).
+- `rate: {base, km, round, max}`: místo tabulky vzorec `base + km × kilometry`, zaokrouhlený na `round`; zlevněné platí polovinu. `paper: false` = cenu na papíře neznáme.
 - `validity`: `{hours: 24}`, nebo `{days: 1}` (kalendářní dny), případně `until: 4` (do 4:00 dalšího dne).
 - `when: volno`: platí jen v sobotu, neděli a ve svátek.
 - `needs: [tarif nebo id jízdenky]`: jen k jízdence cestujícího, nejvýš jedno kolo a jeden pes na člověka.

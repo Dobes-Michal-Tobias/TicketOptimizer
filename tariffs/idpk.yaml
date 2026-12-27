@@ -1,0 +1,18 @@
+id: idpk
+name: IDPK (Plzeňský kraj)
+buy: aplikace Virtuální Plzeňská karta nebo Můj vlak, pokladny ČD, řidič autobusu
+valid_from: 2027-01-01
+checked: 2026-12-27
+sources:
+  - https://www.idpk.cz/data/folders/Tarif%20a%20tarifn%C3%AD%20z%C3%A1sady_270101_FINAL-f11500.pdf
+  - https://www.cd.cz/typy-jizdenek/regionalni-jizdenky-ids/-26570/
+# chybí levnější jednotlivé jízdenky do 6 zón (potřebují zóny zastávek), varianty s Bavorskem a uznávání na Strakonicku a Prachaticku
+tickets:
+  # sleva 50 % ze síťové je dopočtená, ceník ji výslovně neuvádí
+  - {id: idpk-240, name: "Síťová na 240 minut", kind: pass, scope: idpk, validity: {hours: 4}, estimate_reduced: true,
+     prices: {dospely: 92, dite: 46, mladez: 46, student: 46, senior: 46, kolo: 25, pes: 25}, note: "na krátkou cestu do 6 zón stojí jednotlivá jízdenka IDPK míň (18 až 74 Kč)"}
+  - {id: idpk-24, name: "Turista Plzeňskem, 24 hodin", kind: pass, scope: idpk, validity: {hours: 24},
+     prices: {dospely: 160, dite: 160, mladez: 160, student: 160, senior: 160}, note: "neplatí v plzeňské MHD, varianta s ní stojí 210 Kč"}
+  - {id: idpk-24-skupina, name: "Turista Plzeňskem, skupina na 24 hodin (2 dospělí a 3 děti)", kind: group, scope: idpk, validity: {hours: 24},
+     price: 280, seats: 5, max_of: [[2, [mladez, student, dospely, senior]]], who: [dite, mladez, student, dospely, senior], note: "neplatí v plzeňské MHD, varianta s ní stojí 380 Kč"}
+  - {id: idpk-24-s-sebou, name: "Kolo nebo pes na 24 hodin", kind: pass, scope: idpk, validity: {hours: 24}, prices: {kolo: 50, pes: 50}}

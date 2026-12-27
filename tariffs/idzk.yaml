@@ -1,0 +1,15 @@
+id: idzk
+name: IDZK (Zlínský kraj)
+buy: aplikace IDZK, pokladny ČD, řidič autobusu
+valid_from: 2025-12-14
+checked: 2026-12-27
+sources:
+  - https://www.idzk.cz
+  - https://www.cd.cz/typy-jizdenek/regionalni-jizdenky-ids/-33379/
+# chybí jednotlivé jízdné nové generace (jen aplikace FAIRTIQ, často levnější), cena za psa a jízdenky MHD
+tickets:
+  - {id: idzk-24, name: "24hodinová celosíťová", kind: pass, scope: idzk, validity: {hours: 24},
+     prices: {dospely: 230, dite: 115, mladez: 115, student: 115, senior: 115}}
+  - {id: idzk-kolo, name: "Kolo, jedna jízda", kind: single, scope: idzk-presah, by: km, columns: [kolo], table: [[999, 1440, 30]]}
+  - {id: idzk-km, name: Jednotlivá, kind: single, scope: idzk-presah, by: km, estimate: true, columns: [dospely, zlevnene],
+     rate: {base: 15, km: 1.55, round: 1, max: 139}, note: "v aplikaci FAIRTIQ bývá jízda levnější"}

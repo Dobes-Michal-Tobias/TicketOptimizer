@@ -1,0 +1,61 @@
+id: duk
+name: DÚK (Ústecký kraj)
+buy: aplikace DÚKapka nebo Můj vlak, pokladny ČD, řidič autobusu
+valid_from: 2027-01-01
+checked: 2026-12-27
+sources:
+  - https://www.kr-ustecky.cz/file/4810209
+  - https://www.kr-ustecky.cz/file/4810078
+  - https://www.cd.cz/typy-jizdenek/regionalni-jizdenky-ids/-26607/
+# chybí Labe-Elbe (se Saskem)
+tickets:
+  - {id: duk-den, name: "Jednodenní síťová", kind: pass, scope: duk, validity: {days: 1, until: 4},
+     prices: {dospely: [215, 200], dite: [108, 100], mladez: [108, 100], student: [108, 100], senior: [108, 100], kolo: 50, pes: 25}}
+  - {id: duk-1-2, name: "Jednodenní síťová 1+2 (1 osoba a 2 děti)", kind: group, scope: duk, validity: {days: 1, until: 4},
+     price: [260, 250], seats: 3, max_of: [[1, [mladez, student, dospely, senior]]], who: [dite, mladez, student, dospely, senior]}
+  - {id: duk-2-4, name: "Jednodenní síťová 2+4 (2 osoby a 4 děti)", kind: group, scope: duk, validity: {days: 1, until: 4},
+     price: [360, 340], seats: 6, max_of: [[2, [mladez, student, dospely, senior]]], who: [dite, mladez, student, dospely, senior]}
+  - {id: duk-5, name: "Jednodenní síťová max. 5 (až 5 osob)", kind: group, scope: duk, validity: {days: 1, until: 4},
+     price: [550, 510], seats: 5, who: [dite, mladez, student, dospely, senior]}
+  - {id: duk-kolo-60, name: "Kolo, 60 minut", kind: pass, scope: duk, validity: {hours: 1}, prices: {kolo: 25}}
+  - {id: duk-pes-60, name: "Pes, 60 minut", kind: pass, scope: duk, validity: {hours: 1}, prices: {pes: 12}}
+  # tarifní jednice bereme jako kilometry; nad 80 se prodává jen síťová
+  - id: duk-km
+    name: Jednotlivá
+    kind: single
+    scope: duk
+    by: km
+    estimate: true
+    columns: [dospely, zlevnene]
+    table:
+      - [2, 45, [21, 18], [10, 9]]
+      - [4, 45, [24, 20.7], [12, 10.3]]
+      - [6, 45, [27, 23.4], [13, 11.7]]
+      - [8, 60, [31, 26.1], [15, 13]]
+      - [10, 60, [34, 29.7], [17, 14.8]]
+      - [12, 90, [38, 32.4], [19, 16.2]]
+      - [14, 90, [41, 35.1], [20, 17.5]]
+      - [16, 90, [45, 38.7], [22, 19.3]]
+      - [18, 90, [48, 41.4], [24, 20.7]]
+      - [20, 90, [51, 44.1], [25, 22]]
+      - [22, 120, [55, 46.8], [27, 23.4]]
+      - [24, 120, [58, 50.4], [29, 25.2]]
+      - [26, 120, [62, 53.1], [31, 26.5]]
+      - [28, 120, [65, 55.8], [32, 27.9]]
+      - [30, 120, [69, 58.5], [34, 29.2]]
+      - [32, 180, [72, 62.1], [36, 31]]
+      - [34, 180, [76, 64.8], [38, 32.4]]
+      - [36, 180, [79, 67.5], [39, 33.7]]
+      - [38, 180, [82, 70.2], [41, 35.1]]
+      - [40, 180, [86, 73.8], [43, 36.9]]
+      - [42, 180, [89, 76.5], [44, 38.2]]
+      - [44, 180, [93, 79.2], [46, 39.6]]
+      - [46, 180, [96, 82.8], [48, 41.4]]
+      - [48, 180, [100, 85.5], [50, 42.7]]
+      - [50, 180, [103, 88.2], [51, 44.1]]
+      - [55, 180, [112, 95.4], [56, 47.7]]
+      - [60, 240, [120, 102.6], [60, 51.3]]
+      - [65, 240, [129, 110.7], [64, 55.3]]
+      - [70, 240, [137, 117.9], [68, 58.9]]
+      - [75, 240, [146, 125.1], [73, 62.5]]
+      - [80, 240, [154, 132.3], [77, 66.1]]

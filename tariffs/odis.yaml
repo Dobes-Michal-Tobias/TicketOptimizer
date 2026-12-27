@@ -1,0 +1,21 @@
+id: odis
+name: ODIS (Moravskoslezský kraj)
+buy: aplikace ODISapka, DoKapsy nebo Můj vlak, pokladny ČD, řidič autobusu
+valid_from: 2026-12-13
+checked: 2026-12-27
+sources:
+  - https://www.odis.cz/24hodinove-a-3denni-jizdne
+  - https://www.cd.cz/typy-jizdenek/regionalni-jizdenky-ids/-26599/
+# chybí OSTRAVA XXL, turistická jízdenka Jeseníky a Ex1 (platí jen Ostrava-Svinov – Návsí)
+tickets:
+  - {id: odis-24, name: "24hodinová celosíťová", kind: pass, scope: odis, validity: {hours: 24},
+     prices: {dospely: 200, dite: 100, mladez: 200, student: 200, senior: 200, kolo: [null, 100]}}
+  - {id: odis-24-skupina, name: "24hodinová celosíťová skupinová (až 5 osob)", kind: group, scope: odis, validity: {hours: 24},
+     price: 300, seats: 5, who: [dite, mladez, student, dospely, senior]}
+  - {id: odis-pes, name: "Pes k 24hodinové jízdence zdarma", kind: pass, scope: odis, validity: {hours: 24}, prices: {pes: 0}, needs: [odis-24],
+     note: "zdarma jede jeden pes na jízdenku"}
+  - {id: odis-24-pes, name: "24hodinová celosíťová pro psa", kind: pass, scope: odis, validity: {hours: 24}, prices: {pes: 100}}
+  - {id: odis-s-sebou, name: "Kolo nebo pes, jedna cesta", kind: single, scope: odis, by: km, columns: [kolo, pes], table: [[999, 1440, 40, 15]],
+     note: "v rychlících platí pro kola pravidla ČD"}
+  - {id: odis-km, name: "Jednotlivá REGION", kind: single, scope: odis, by: km, estimate: true, paper: false, columns: [dospely, zlevnene],
+     rate: {base: 12, km: 1.7, round: 0.1}, note: "v Ostravě a dalších městech platí vlastní ceník"}

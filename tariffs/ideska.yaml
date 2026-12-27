@@ -1,0 +1,54 @@
+id: ideska
+name: IDESKA (Jihočeský kraj)
+buy: aplikace IDESKA nebo Můj vlak, pokladny ČD
+valid_from: 2026-07-01
+checked: 2026-12-27
+sources:
+  - https://www.ideska.info/wp-content/uploads/2026/06/Cenik_IDESKA_01_07_2026.pdf
+  - https://www.ideska.info/wp-content/uploads/2026/06/Tarif_IDESKA_01_07_2026.pdf
+  - https://www.cd.cz/typy-jizdenek/regionalni-jizdenky-ids/-41495/
+# chybí varianty s Bavorskem a Rakouskem
+tickets:
+  - {id: ideska-5, name: "Síťová na 5 hodin", kind: pass, scope: ideska, validity: {hours: 5},
+     prices: {dospely: 131, dite: 65, mladez: 65, student: 65, senior: 65, kolo: 45, pes: 20}}
+  - {id: ideska-24, name: "Jihočeská 24", kind: pass, scope: ideska, validity: {hours: 24},
+     prices: {dospely: 195, dite: 97, mladez: 97, student: 97, senior: 97, kolo: 70, pes: 30}}
+  - {id: ideska-72, name: "Jihočeská 72", kind: pass, scope: ideska, validity: {hours: 72}, prices: {dospely: 390, dite: 195, mladez: 195, student: 195, senior: 195}}
+  - {id: ideska-120, name: "Jihočeská 120", kind: pass, scope: ideska, validity: {hours: 120}, prices: {dospely: 585, dite: 292, mladez: 292, student: 292, senior: 292}}
+  - {id: ideska-24-skupina, name: "Jihočeská 24 skupinová (5 osob, nejvýš 2 starší 18 let)", kind: group, scope: ideska, validity: {hours: 24},
+     price: 345, seats: 5, max_of: [[2, [student, dospely, senior]]], who: [dite, mladez, student, dospely, senior]}
+  - {id: ideska-72-skupina, name: "Jihočeská 72 skupinová (5 osob, nejvýš 2 starší 18 let)", kind: group, scope: ideska, validity: {hours: 72},
+     price: 690, seats: 5, max_of: [[2, [student, dospely, senior]]], who: [dite, mladez, student, dospely, senior]}
+  - {id: ideska-120-skupina, name: "Jihočeská 120 skupinová (5 osob, nejvýš 2 starší 18 let)", kind: group, scope: ideska, validity: {hours: 120},
+     price: 1035, seats: 5, max_of: [[2, [student, dospely, senior]]], who: [dite, mladez, student, dospely, senior]}
+  - {id: ideska-s-sebou, name: "Kolo nebo pes, jedna cesta (5 hodin)", kind: single, scope: ideska, by: km, columns: [kolo, pes], table: [[999, 300, 35, 15]]}
+  # tarifní jednice bereme jako kilometry
+  - id: ideska-km
+    name: Jednotlivá
+    kind: single
+    scope: ideska
+    by: km
+    estimate: true
+    columns: [dospely, zlevnene]
+    table:
+      - [7, 60, 21, 10]
+      - [10, 90, 25, 12]
+      - [13, 90, 29, 14]
+      - [16, 90, 33, 16]
+      - [19, 90, 37, 18]
+      - [23, 90, 43, 21]
+      - [27, 120, 49, 24]
+      - [31, 120, 53, 26]
+      - [35, 120, 57, 28]
+      - [39, 120, 61, 30]
+      - [43, 120, 65, 32]
+      - [47, 150, 69, 34]
+      - [51, 150, 73, 36]
+      - [55, 150, 77, 38]
+      - [59, 150, 81, 40]
+      - [63, 150, 85, 42]
+      - [67, 165, 89, 44]
+      - [71, 165, 93, 46]
+      - [81, 180, 99, 49]
+      - [91, 240, 115, 57]
+      - [999, 300, 131, 65]

@@ -93,6 +93,13 @@ function* runs(hops, scope) {
 // Timetable kilometres are slightly above the track length, so round up.
 export const tariffKm = (part) => Math.max(1, Math.ceil(Math.round(part.reduce((s, h) => s + h.km, 0) * 100) / 100));
 
+// Price given by a formula instead of a table, as a table row [.., .., full, reduced].
+function rated({ base, km: perKm, round, max = Infinity }, km) {
+  const whole = (x) => +(Math.round(+(x / round).toFixed(6)) * round).toFixed(2);
+  const full = Math.min(max, whole(base + perKm * km));
+  return [km, 0, full, whole(full / 2)];
+}
+
 // { category: price } of a one-way ticket, or null when it cannot be used.
 function singlePrices(t, part, how, tables) {
   const km = tariffKm(part);
@@ -111,8 +118,8 @@ function singlePrices(t, part, how, tables) {
   const size = t.by === "km" ? km : Math.max(2, new Set(part.flatMap((h) => h.zones)).size);
   const minutes = (part.at(-1).end - part[0].start) / 6e4;
   // a longer trip than the ticket lasts: buy the first one that lasts long enough
-  const row = t.table.find((r) => size <= r[0] && minutes <= r[1]);
-  if (!row) return null;
+  const row = t.rate ? rated(t.rate, km) : t.table.find((r) => size <= r[0] && minutes <= r[1]);
+  if (!row || (how === "paper" && t.paper === false)) return null;
   const prices = {};
   if (t.halves) {
     const full = pay(row[2], how);
@@ -120,6 +127,7 @@ function singlePrices(t, part, how, tables) {
     // paper tickets are rounded down to whole crowns
     for (const c of t.quarter ?? []) prices[c] = how === "paper" ? Math.floor(full / 4) : full / 4;
   } else t.columns.forEach((c, i) => { prices[c] = pay(row[2 + i], how); });
+  if ("zlevnene" in prices) for (const c of PEOPLE) prices[c] ??= prices.zlevnene;
   return withInKarta({ prices }).prices;
 }
 

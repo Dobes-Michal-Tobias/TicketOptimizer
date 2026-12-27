@@ -1,0 +1,45 @@
+id: idol
+name: IDOL (Liberecký kraj)
+buy: aplikace Idolka, pokladny ČD, řidič autobusu
+valid_from: 2026-01-01
+checked: 2026-12-27
+sources:
+  - https://www.iidol.cz/data/folders/aiwbt3rgsq/cenik_idol_20260101.pdf
+  - https://www.cd.cz/typy-jizdenek/regionalni-jizdenky-ids/-26636/
+# platí jen v Os a Sp; chybí ceny za kolo a psa (v ceníku nejsou)
+tickets:
+  - {id: idol-24, name: "Síťovka 24 hodin", kind: pass, scope: idol, validity: {hours: 24},
+     prices: {dospely: [200, 160], dite: [100, 80], mladez: [100, 80], student: [100, 80], senior: [100, 80]}}
+  - {id: idol-24-skupina, name: "Síťovka 24 hodin až pro 5 osob", kind: group, scope: idol, validity: {hours: 24},
+     price: [500, 400], seats: 5, who: [dite, mladez, student, dospely, senior]}
+  - {id: idol-72, name: "Síťovka 72 hodin", kind: pass, scope: idol, validity: {hours: 72},
+     prices: {dospely: [400, 320], dite: [200, 160], mladez: [200, 160], student: [200, 160], senior: [200, 160]}}
+  - {id: idol-72-skupina, name: "Síťovka 72 hodin až pro 5 osob", kind: group, scope: idol, validity: {hours: 72},
+     price: [1000, 800], seats: 5, who: [dite, mladez, student, dospely, senior]}
+  # tarifní jednice bereme jako kilometry
+  - id: idol-km
+    name: Jednotlivá
+    kind: single
+    scope: idol
+    by: km
+    estimate: true
+    columns: [dospely, zlevnene]
+    table:
+      - [2, 45, [18, 15], [9, 7.5]]
+      - [4, 60, [24, 19], [12, 9.5]]
+      - [8, 75, [32, 25], [16, 12.5]]
+      - [12, 90, [38, 29], [19, 14.5]]
+      - [16, 105, [44, 35], [22, 17.5]]
+      - [20, 120, [50, 40], [25, 20]]
+      - [25, 120, [56, 45], [28, 22.5]]
+      - [30, 150, [62, 50], [31, 25]]
+      - [35, 150, [70, 56], [35, 28]]
+      - [40, 180, [78, 62], [39, 31]]
+      - [45, 180, [84, 67], [42, 33.5]]
+      - [50, 210, [90, 73], [45, 36.5]]
+      - [55, 210, [98, 78], [49, 39]]
+      - [60, 210, [106, 84], [53, 42]]
+      - [70, 240, [118, 95], [59, 47.5]]
+      - [80, 240, [132, 105], [66, 52.5]]
+      - [90, 240, [150, 121], [75, 60.5]]
+      - [999, 300, [170, 137], [85, 68.5]]

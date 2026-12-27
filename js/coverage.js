@@ -9,6 +9,11 @@ const R_LINES = {
   jmk: ["R8", "R9", "R11", "R12", "R13", "R19"],
   vdv: ["R9", "R11"],
   idsok: ["R12", "R13", "R18", "R27", "Ex2"],
+  idzk: ["R13", "R18", "Ex2"],
+  odis: ["R8", "R27", "R62"],
+  ideska: ["R11", "R17"],
+  idpk: ["R11", "R16", "R25", "Ex6"],
+  idol: [],   // Os and Sp only
   pid: ["R9", "R10", "R16", "R17", "R18", "R19", "R20", "R21", "R22", "R23", "R24", "R26"],
 };
 export const KRAJE = {
@@ -16,13 +21,20 @@ export const KRAJE = {
   vdv: ["Kraj Vysočina"],
   idsok: ["Olomoucký kraj"],
   pid: ["Praha", "Středočeský kraj"],
+  idzk: ["Zlínský kraj"],
+  odis: ["Moravskoslezský kraj"],
+  ideska: ["Jihočeský kraj"],
+  idpk: ["Plzeňský kraj"],
+  duk: ["Ústecký kraj"],
+  idol: ["Liberecký kraj"],
 };
 // Tracks beyond the border where one-way tickets are valid, but only for trips from
-// or to the home region (cd.cz pages of VDV and IREDO). Day tickets stay at home.
+// or to the home region (cd.cz pages of VDV, IREDO and IDZK). Day tickets stay at home.
 const OVERLAP = {
   vdv: [["Vlkov-Osová", "Tišnov"], ["Golčův Jeníkov", "Čáslav"], ["Rapotice", "Zastávka u Brna"],
     ["Věžná", "Tišnov"], ["Moravské Budějovice", "Znojmo"]],
   iredo: [["Březová nad Svitavou", "Letovice"]],
+  idzk: [["Staré Město u Uherského Hradiště", "Moravský Písek"], ["Uherský Ostroh", "Veselí nad Moravou"], ["Hulín", "Kojetín"]],
 };
 // Inside these regions CD distance fares are not sold for local trains only.
 export const NO_CD_LOCAL = ["Jihočeský kraj", "Jihomoravský kraj", "Moravskoslezský kraj", "Plzeňský kraj", "Ústecký kraj", "Zlínský kraj"];
@@ -177,9 +189,10 @@ export function makeHop(geo, { journey, a, b, dep, arr, label = "", mode, agency
       valid.add("iredo");
       hop.scopes.add("sjt");
     }
+    if (local || kind === "R") valid.add("duk");
     if (agency.includes("České dráhy") || (agency.includes("IDS JMK") && ln !== "R8" && ln !== "R9")) hop.scopes.add("cd");
   } else if (!["COACH", "WALK", "AIRPLANE", "FERRY"].includes(mode)) {
-    valid = new Set(["jmk", "iredo", "vdv", "idsok", "pid"]);
+    valid = new Set(["jmk", ...Object.keys(KRAJE)]);
     const home = Object.entries({ "IDS JMK": "jmk", PID: "pid", "Pražská integrovaná": "pid" }).find(([k]) => agency.includes(k))?.[1];
     for (const t of valid) if (t !== home) hop.check[t] = `ověř, že linka ${line} jezdí v tomto systému`;
   }

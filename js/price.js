@@ -5,7 +5,7 @@ import { makeGeo, makeHop } from "./coverage.js";
 import { solve } from "./optimizer.js";
 import { ALONG, prepare } from "./tariffs.js";
 
-const TARIFFS = ["cd", "idsok", "iredo", "jmk", "oneticket", "pid", "vdv"];
+const TARIFFS = ["cd", "duk", "ideska", "idol", "idpk", "idsok", "idzk", "iredo", "jmk", "odis", "oneticket", "pid", "vdv"];
 
 async function get(path) {
   const r = await fetch(new URL(`../${path}`, import.meta.url));
