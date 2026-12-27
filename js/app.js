@@ -300,6 +300,7 @@ function App() {
     ${embedded ? html`<p class="full"><a target="_blank" rel="noopener" href=${full}>Otevřít přes celou stránku ↗</a></p>`
     : html`<h1>Jízdenky pro partu</h1>
     <p class="muted">Nejlevnější kombinace krajských, skupinových a celodenních jízdenek na celý výlet.</p>`}
+    <p class="beta"><strong>Beta verze</strong> Nástroj se může splést. Cenu a platnost jízdenek si před nákupem ověř u dopravce.</p>
     <h2>Kdo jede</h2>
     <div class="party">${CATEGORIES.map(([id, label, hint]) => html`<${Count} label=${label} hint=${hint} value=${party[id]}
       onChange=${changed((n) => setParty({ ...party, [id]: n }))} />`)}</div>
