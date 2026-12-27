@@ -86,7 +86,8 @@ def cd(path):
         if len(body) >= 8:
             rows.append(body)
         group += [v for p, v in t if p >= 98]
-    out = {"zakladni": [r[0] for r in rows], "zvyhodnene": [r[2] for r in rows], "in25": [r[4] for r in rows], "skupina3": group}
+    out = {"zakladni": [r[0] for r in rows], "zvyhodnene": [r[2] for r in rows], "in25": [r[4] for r in rows],
+           "in50": [r[6] for r in rows], "skupina3": group}
     assert all(len(v) == 600 and v == sorted(v) for v in out.values())
     assert out["zakladni"][41] + out["in25"][41] + out["skupina3"][41] == 247
     save("cd_km.json", out)
