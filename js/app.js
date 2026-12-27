@@ -1,4 +1,5 @@
-import { html, render, useState, useEffect, useRef } from "./preact-htm.js";
+import { html, render, useState, useEffect, useRef } from "../vendor/preact-htm.js";
+import { connections, places as findPlaces } from "./timetable.js";
 
 const CATEGORIES = [
   ["dospely", "Dospělí", "26–64", ["dospělý", "dospělí", "dospělých"]],
@@ -19,12 +20,22 @@ const czk = (x) => `${x.toLocaleString("cs", { maximumFractionDigits: 1 })} Kč`
 const clock = (t) => t.slice(11, 16);
 const day = (t) => new Date(t.slice(0, 10) + "T12:00").toLocaleDateString("cs", { weekday: "short", day: "numeric", month: "numeric" });
 
-async function api(path, body) {
-  const r = await fetch(`api/${path}`, body && { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
-  const data = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(typeof data.detail === "string" ? data.detail : "Něco se nepovedlo, zkontroluj zadání.");
-  return data;
-}
+const worker = new Worker(new URL("./worker.js", import.meta.url), { type: "module" });
+const waiting = new Map();
+let nextCall = 1;
+worker.onmessage = ({ data }) => {
+  const { resolve, reject } = waiting.get(data.id);
+  waiting.delete(data.id);
+  data.error ? reject(new Error(data.error)) : resolve(data.result);
+};
+worker.onerror = () => {
+  for (const { reject } of waiting.values()) reject(new Error("Výpočet se v tomhle prohlížeči nespustil. Zkus ho aktualizovat."));
+  waiting.clear();
+};
+const calculate = (call, arg) => new Promise((resolve, reject) => {
+  waiting.set(nextCall, { resolve, reject });
+  worker.postMessage({ id: nextCall++, call, arg });
+});
 
 function Count({ label, hint, value, onChange }) {
   return html`<div class="count"><span>${label} <small>${hint}</small></span>
@@ -45,7 +56,7 @@ function PlaceInput({ label, value, onPick }) {
     clearTimeout(timer.current);
     if (q.trim().length < 3) return setHits(null);
     timer.current = setTimeout(async () => {
-      const found = await api(`places?q=${encodeURIComponent(q)}`).catch(() => []);
+      const found = await findPlaces(q.trim()).catch(() => []);
       if (last.current === q) setHits(found);
     }, 400);
   };
@@ -66,7 +77,8 @@ function Trip({ trip, index, onChange, onRemove, onReturn }) {
   const search = async () => {
     setBusy(true); setError("");
     try {
-      const found = await api("connections", { start: trip.start, goal: trip.goal, when: `${trip.date}T${trip.time}`, trains_only: trip.trains });
+      const found = await connections(trip.start, trip.goal, `${trip.date}T${trip.time}`, trip.trains);
+      (await calculate("unpriced", found)).forEach((names, i) => { found[i].unpriced = names; });
       onChange({ ...trip, found, chosen: found.find((c) => !c.unpriced.length) ?? found[0] ?? null });
     } catch (e) { setError(e.message); }
     setBusy(false);
@@ -131,7 +143,7 @@ function Result({ data }) {
     <ol class="tickets">${items.map((t) => html`<li>
       <strong>${t.tariff}: ${t.name}</strong>
       <b class="price">${t.estimate ? "≈ " : ""}${czk(t.total)}</b>
-      <div>${t.parts.map((p) => html`<p>${p.count}× ${czk(p.price)}${p.extra ? ` + ${p.extra}× ${czk(p.total && (p.total - p.price * p.count) / p.extra)}` : ""} (${who(p.users)})</p>`)}</div>
+      <div>${t.parts.map((p) => html`<p>${p.count}× ${czk(p.price)}${p.extra ? ` + ${p.extra}× ${czk(p.extraPrice)}` : ""} (${who(p.users)})</p>`)}</div>
       <div class="muted">${places(t.stretches)}. Platnost od ${day(t.start)} ${clock(t.start)}. Koupíš: ${t.buy}.</div>
       ${t.notes.map((n) => html`<div class="warn">Pozor: ${n}.</div>`)}
     </li>`)}</ol>
@@ -156,14 +168,14 @@ function App() {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [tariffs, setTariffs] = useState([]);
-  useEffect(() => { api("tariffs").then(setTariffs).catch(() => {}); }, []);
+  useEffect(() => { calculate("tariffs").then(setTariffs).catch(() => {}); }, []);
   const changed = (f) => (x) => { setResult(null); f(x); };
   const setTrip = (id, t) => { setResult(null); setTrips((all) => all.map((x) => (x.id === id ? t : x))); };
   const people = CATEGORIES.some(([id]) => party[id] && id !== "kolo" && id !== "pes");
   const ready = trips.every((t) => t.chosen) && people;
   const count = async () => {
     setBusy(true); setError("");
-    try { setResult(await api("price", { party, pay, journeys: trips.map((t) => t.chosen.legs) })); }
+    try { setResult(await calculate("price", { party, pay, journeys: trips.map((t) => t.chosen.legs) })); }
     catch (e) { setError(e.message); }
     setBusy(false);
   };
@@ -187,7 +199,8 @@ function App() {
     ${error && html`<p class="error" role="alert">${error}</p>`}
     ${result && html`<${Result} data=${result} />`}
     <footer class="muted">
-      <p>Pokusný nástroj bez záruky. Neprodává jízdenky a nemá vazbu na dopravce.</p>
+      <p>Pokusný nástroj bez záruky. Neprodává jízdenky a nemá vazbu na dopravce. Cestující a výpočet zůstávají v prohlížeči, na jízdní řády se ptá služby Transitous.</p>
+      <p>Autor a kontakt: <a href="https://dobes-michal-tobias.github.io/michal-tobias-dobes.cz/">Michal Tobiáš Dobeš</a>. Kód a hlášení chyb: <a href="https://github.com/Dobes-Michal-Tobias/TicketOptimizer">GitHub</a>.</p>
       <p>Tarify zkontrolované: ${tariffs.map((t, i) => html`${i ? ", " : ""}<a href=${t.sources[0]}>${t.name}</a> ${t.checked.split("-").reverse().map(Number).join(". ")}`)}.</p>
       <p>Jízdní řády: <a href="https://transitous.org/sources/">Transitous a jeho zdroje</a>. Tratě a hranice krajů: © <a href="https://www.openstreetmap.org/copyright">přispěvatelé OpenStreetMap</a>. Zóny: KORDIS JMK.</p>
     </footer>
