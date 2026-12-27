@@ -1,0 +1,25 @@
+id: pid
+name: PID (Praha a Středočeský kraj)
+buy: aplikace PID Lítačka, automaty, pokladny ČD
+valid_from: 2026-01-01
+checked: 2026-12-27
+sources:
+  - https://pid.cz/wp-content/uploads/system/tarif_spp_historie/Tarif_PID_2026-01-01_komplet_d1_d2_d3_d4_d5_d6_d7_d8.pdf
+  - https://pid.cz/wp-content/uploads/ke-stazeni/tiskoviny/2025/A4_rychliky_PID_2025-12.pdf
+# chybí jízdenky podle pásem a kolo (30 / 80 Kč, jen k jízdence PID)
+tickets:
+  - {id: pid-vse, name: "24hodinová všepásmová", kind: pass, scope: pid, validity: {hours: 24},
+     prices: {dospely: [315, 288], mladez: [315, 288], student: [315, 288]}}
+  - {id: pid-kraj, name: "24hodinová krajská (vnější pásma)", kind: pass, scope: pid-vnejsi, validity: {hours: 24},
+     prices: {dospely: [185, 168], mladez: [92, 84], student: [92, 84]}}
+  # děti a senioři mají Prahu zdarma, takže jim krajská stačí na celou síť
+  - {id: pid-kraj-zv, name: "24hodinová krajská (Praha zdarma s průkazem)", kind: pass, scope: pid, validity: {hours: 24},
+     prices: {dite: [92, 84], senior: [92, 84]}}
+  - {id: pid-praha-zdarma, name: "Praha zdarma (s dokladem o věku)", kind: pass, scope: pid-praha, validity: {hours: 24},
+     prices: {dite: 0, senior: 0}}
+  - {id: pid-praha, name: "24hodinová Praha", kind: pass, scope: pid-praha, validity: {hours: 24},
+     prices: {dospely: [150, 140], mladez: [150, 140], student: [150, 140]}}
+  - {id: pid-skupina-1, name: "Skupinová 1 dospělý + 2 děti (vnější pásma)", kind: group, scope: pid-vnejsi, validity: {days: 1, until: 4},
+     price: [210, 190], seats: 3, max_of: [[1, [student, dospely, senior]], [2, [dite]]], who: [dite, student, dospely, senior]}
+  - {id: pid-skupina-2, name: "Skupinová 2 dospělí + 4 děti (vnější pásma)", kind: group, scope: pid-vnejsi, validity: {days: 1, until: 4},
+     price: [400, 370], seats: 6, max_of: [[2, [student, dospely, senior]], [4, [dite]]], who: [dite, student, dospely, senior]}

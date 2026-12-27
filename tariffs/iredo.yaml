@@ -1,0 +1,26 @@
+id: iredo
+name: IREDO
+buy: aplikace IREDO, pokladny ČD, řidič autobusu
+valid_from: 2026-12-13
+checked: 2026-12-27
+sources:
+  - https://iredo.info/wp-content/uploads/2026/11/Tarif-IDS-IREDO-od-2026-12-13-vc.-Ceniku-jizdneho-IREDO.pdf
+  - https://www.cd.cz/typy-jizdenek/regionalni-jizdenky-ids/-26623/
+tickets:
+  - {id: iredo-24, name: "24hodinová síťová", kind: pass, scope: iredo, validity: {hours: 24},
+     prices: {dospely: 240, dite: 120, mladez: 120, student: 120, senior: 120, kolo: 70}}
+  - {id: iredo-24-skupina, name: "24hodinová síťová 2+3 (až 5 osob)", kind: group, scope: iredo, validity: {hours: 24},
+     price: 490, seats: 5, max_of: [[2, [dospely]]], who: [dite, mladez, student, dospely, senior]}
+  # tarifní jednice bereme jako kilometry
+  - id: iredo-km
+    name: Jednotlivá
+    kind: single
+    scope: iredo-presah   # i do sousedního kraje, když cesta začíná nebo končí doma
+    by: km
+    estimate: true
+    columns: [dospely, dite, mladez, student, senior]
+    halves: true   # v tabulce je jen plná cena [hotově, aplikace]; ostatní platí polovinu
+    table: [[2,60,[18,14]],[3,60,[20,16]],[4,120,[24,18]],[6,120,[28,22]],[8,120,[30,24]],[10,180,[34,28]],[12,180,[38,32]],
+      [14,180,[40,34]],[16,180,[44,38]],[18,180,[46,40]],[20,180,[50,42]],[25,180,[54,46]],[30,240,[62,54]],[35,240,[70,60]],
+      [40,240,[78,68]],[45,240,[86,76]],[50,240,[94,82]],[55,240,[100,88]],[60,300,[108,96]],[70,300,[120,102]],[80,300,[130,110]],
+      [90,300,[140,120]],[100,360,[160,140]],[110,360,[170,150]],[120,360,[180,160]],[130,360,[200,170]],[999,360,[210,180]]]

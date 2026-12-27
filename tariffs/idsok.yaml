@@ -1,0 +1,14 @@
+id: idsok
+name: IDSOK (Olomoucký kraj)
+buy: MobilOK, pokladny ČD, řidič autobusu
+valid_from: 2025-07-01
+checked: 2026-12-27
+sources:
+  - https://www.idsok.cz/wp-content/uploads/2025/06/Cenik-D-od-01_07_2025.pdf
+  - https://www.cd.cz/typy-jizdenek/regionalni-jizdenky-ids/-26588/
+# chybí jednotlivé jízdenky (potřebují zóny zastávek)
+tickets:
+  - {id: idsok-24, name: "24hodinová síťová", kind: pass, scope: idsok, validity: {hours: 24},
+     prices: {dospely: [225, 201], dite: [78, 72], mladez: [78, 72], student: [78, 72], senior: [44, 38]}}
+  - {id: idsok-7, name: "7denní síťová", kind: pass, scope: idsok, validity: {days: 7},
+     prices: {dospely: [null, 1170], dite: [null, 350], mladez: [null, 350], student: [null, 350], senior: [null, 235]}}
