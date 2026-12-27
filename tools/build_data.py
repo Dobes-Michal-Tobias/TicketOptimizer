@@ -1,6 +1,7 @@
 """Builds data/ from downloaded sources (run rarely, the results are committed).
 
     py tools/build_data.py regions <TrainLog/data/raw/regions.json>
+    py tools/build_data.py network <TrainLog/data/network/cz.json>
     py tools/build_data.py jmk <GTFS stops.txt of IDS JMK>
     py tools/build_data.py oneticket <pdftotext -layout of the price bulletin>
     py tools/build_data.py cd <pdftotext -layout of the CD tariff>
@@ -50,6 +51,16 @@ def regions(path):
     save("regions.json", {"source": "© OpenStreetMap contributors, ODbL 1.0", "regions": out})
 
 
+def network(path):
+    """Only what the search for the fastest track needs: stations and links."""
+    net = json.loads(Path(path).read_text(encoding="utf-8"))
+    seg = {s["id"]: s for s in net["segments"]}
+    at = {s["id"]: i for i, s in enumerate(net["stations"])}
+    total = lambda l, key: sum(seg[s][key] for s in l["segments"])
+    save("network.json", {"source": net["source"], "stations": [[s["name"], s["lat"], s["lon"]] for s in net["stations"]],
+                          "links": [[at[l["a"]], at[l["b"]], round(total(l, "min") + 0.3, 3), round(total(l, "km"), 3)] for l in net["links"]]})
+
+
 def jmk(path):
     rows = csv.DictReader(open(path, encoding="utf-8-sig"))
     stops = sorted({(r["stop_name"], round(float(r["stop_lat"]), 4), round(float(r["stop_lon"]), 4), r["zone_id"])
@@ -94,4 +105,4 @@ def cd(path):
 
 
 if __name__ == "__main__":
-    {"regions": regions, "jmk": jmk, "oneticket": oneticket, "cd": cd}[sys.argv[1]](sys.argv[2])
+    {"regions": regions, "network": network, "jmk": jmk, "oneticket": oneticket, "cd": cd}[sys.argv[1]](sys.argv[2])
