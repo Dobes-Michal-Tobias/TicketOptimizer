@@ -236,6 +236,15 @@ function Ideas({ party, pay, people, onPick }) {
 let nextId = 1;
 const newTrip = (t = {}) => ({ id: nextId++, start: null, goal: null, date: tomorrow(), time: "08:00", trains: true, found: null, chosen: null, wanted: null, moved: false, ...t });
 
+// Inside the article on the personal website: tells the article how tall it is.
+const embedded = window.parent !== window;
+if (embedded) {
+  document.documentElement.classList.add("embed");
+  document.head.append(Object.assign(document.createElement("base"), { target: "_blank" }));   // links leave the frame
+  const app = document.getElementById("app");
+  new ResizeObserver(() => window.parent.postMessage({ jizdenky: Math.ceil(app.getBoundingClientRect().height) + 8 }, "*")).observe(app);
+}
+
 function App() {
   const [party, setParty] = useState({ ...Object.fromEntries(CATEGORIES.map(([id]) => [id, 0])), dospely: 2, dite: 3 });
   const [trips, setTrips] = useState([newTrip()]);
@@ -284,9 +293,12 @@ function App() {
     plan ? open(plan) : setError("Odkaz na výlet je poškozený, zadej cestu ručně.");
   }, []);
   const pick = (q, goal) => open({ party, pay, trips: [{ start: q.start, goal, date: q.date, time: q.time }, { start: goal, goal: q.start, date: q.date, time: "16:00" }] });
+  // the full page continues where the embedded one is
+  const full = location.href.split("#")[0] + (trips.every((t) => t.start && t.goal && t.date && t.time) ? toLink({ party, pay, trips }) : "");
   return html`<main>
-    <h1>Jízdenky pro partu</h1>
-    <p class="muted">Nejlevnější kombinace krajských, skupinových a celodenních jízdenek na celý výlet.</p>
+    ${embedded ? html`<p class="full"><a target="_blank" rel="noopener" href=${full}>Otevřít přes celou stránku ↗</a></p>`
+    : html`<h1>Jízdenky pro partu</h1>
+    <p class="muted">Nejlevnější kombinace krajských, skupinových a celodenních jízdenek na celý výlet.</p>`}
     <h2>Kdo jede</h2>
     <div class="party">${CATEGORIES.map(([id, label, hint]) => html`<${Count} label=${label} hint=${hint} value=${party[id]}
       onChange=${changed((n) => setParty({ ...party, [id]: n }))} />`)}</div>

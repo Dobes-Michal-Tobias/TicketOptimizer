@@ -12,6 +12,8 @@ py -m http.server 8137
 
 Pak http://localhost:8137, testy na http://localhost:8137/tests/.
 
+Vložená v jiné stránce (iframe) aplikace skryje nadpis, ukáže odkaz na otevření přes celou stránku a posílá rodiči svou výšku zprávou `{ jizdenky: pixely }`.
+
 ## Jak to funguje
 
 Všechno běží v prohlížeči návštěvníka.

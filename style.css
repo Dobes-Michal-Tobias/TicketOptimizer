@@ -59,6 +59,10 @@ time { font-variant-numeric: tabular-nums; font-weight: 600; }
 table { border-collapse: collapse; width: 100%; }
 td, th { text-align: left; padding: .4rem .5rem .4rem 0; border-top: 1px solid var(--rule); vertical-align: top; font-weight: 400; }
 td:last-child { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.embed main { padding: 0 2px 1rem; max-width: none; }
+.embed h2:first-of-type { margin-top: .5rem; }
+.full { text-align: right; font: .85rem var(--mono); }
+.full a { color: var(--accent); }
 footer { margin-top: 3rem; border-top: 1px solid var(--rule); padding-top: 1rem; }
 footer a { color: var(--accent); }
 @media (max-width: 32rem) { .choices button { grid-template-columns: 1fr; gap: 0; } }
