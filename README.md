@@ -4,27 +4,31 @@ Najde nejlevnější kombinaci krajských, skupinových, celodenních a jednotli
 
 ## Spuštění
 
+Statický web, nic se neinstaluje ani nesestavuje. Potřebuje jen obyčejný webový server (otevřít `index.html` ze složky nejde):
+
 ```powershell
-py -m venv .venv
-.venv\Scripts\pip install -r requirements.txt
-.venv\Scripts\python -m uvicorn app.main:create_app --factory --port 8137
+py -m http.server 8137
 ```
 
-Pak http://localhost:8137. Testy: `.venv\Scripts\python -m pytest`.
-
-Jízdní řády bere z [Transitous](https://transitous.org/api/), službu dobrovolníků. Chce v dotazech kontakt: nastav `TRANSITOUS_CONTACT` (e-mail nebo web), než nástroj začneš používat pravidelně. Podmínky: otevřený kód, nekomerční použití, zhruba do 720 dotazů denně.
+Pak http://localhost:8137, testy na http://localhost:8137/tests/.
 
 ## Jak to funguje
+
+Všechno běží v prohlížeči návštěvníka.
 
 | Kde | Co |
 |---|---|
 | `tariffs/*.yaml` | ceny a pravidla jízdenek, zdroj a datum kontroly; formát v `tariffs/README.md` |
-| `app/timetable.py` | spoje z Transitous |
-| `app/coverage.py` | rozdělí cestu na úseky mezi zastávkami a určí, které tarify na nich platí |
-| `app/tariffs.py` | z tarifů vyrobí všechny jízdenky použitelné pro daný výlet |
-| `app/optimizer.py` | vybere nejlevnější sadu, která každému pokryje každý úsek (celočíselné programování, HiGHS) |
-| `app/main.py`, `app/static/` | API a web (Preact bez sestavování) |
+| `js/timetable.js` | spoje z Transitous |
+| `js/coverage.js` | rozdělí cestu na úseky mezi zastávkami a určí, které tarify na nich platí |
+| `js/tariffs.js` | z tarifů vyrobí všechny jízdenky použitelné pro daný výlet |
+| `js/optimizer.js` | vybere nejlevnější sadu, která každému pokryje každý úsek (celočíselné programování, HiGHS) |
+| `js/price.js`, `js/worker.js` | načtení dat a sestavení výsledku, mimo hlavní vlákno stránky |
+| `index.html`, `js/app.js`, `style.css` | web (Preact) |
 | `data/` | síť tratí a hranice krajů (OpenStreetMap), zóny IDS JMK, kilometrické ceníky; vyrábí `tools/build_data.py` |
+| `vendor/` | HiGHS 1.16.1, js-yaml 5.6.1 a Preact s htm, beze změn |
+
+Jízdní řády dává [Transitous](https://transitous.org/api/), služba dobrovolníků. Podmínky: otevřený kód, nekomerční použití, rozumný počet dotazů, viditelný odkaz na zdroje a kontakt na stránce.
 
 Zásada: radši levnější jízdenku nenabídnout než poradit neplatnou. Co je jen pravděpodobné, web označí.
 
@@ -50,12 +54,10 @@ Zásada: radši levnější jízdenku nenabídnout než poradit neplatnou. Co je
 
 ## Aktualizace dat
 
-`tools/build_data.py` (popis v hlavičce). Vstupy: `TrainLog/data/raw/regions.json` a `TrainLog/data/network/cz.json` (kopie je `data/network.json`), GTFS IDS JMK (`https://kordis-jmk.cz/gtfs/gtfs.zip`), tarif ČD a cenový věstník MF převedené přes `pdftotext -layout -enc UTF-8`.
+`tools/build_data.py` (popis v hlavičce). Vstupy: `TrainLog/data/raw/regions.json` a `TrainLog/data/network/cz.json` (výtah je `data/network.json`), GTFS IDS JMK (`https://kordis-jmk.cz/gtfs/gtfs.zip`), tarif ČD a cenový věstník MF převedené přes `pdftotext -layout -enc UTF-8`.
 
-## Kam to směřuje
-
-Veřejná verze na osobním webu. GitHub Pages umí jen statické soubory, takže výpočet (`coverage`, `tariffs`, `optimizer`) se musí přepsat z Pythonu do JavaScriptu a běžet v prohlížeči; Transitous dotazy z cizích webů povoluje.
+Po změně cen se změní i očekávané výsledky v `tests/cases.json`. Původní verze v Pythonu, která je spočítala, je v historii gitu (commit `a2c4387`).
 
 ## Licence
 
-Kód MIT. Data v `data/network.json` a `data/regions.json`: © přispěvatelé OpenStreetMap, ODbL 1.0.
+Kód MIT. Knihovny ve `vendor/` MIT, Preact s htm MIT a Apache 2.0. Data v `data/network.json` a `data/regions.json`: © přispěvatelé OpenStreetMap, ODbL 1.0.
