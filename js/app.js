@@ -189,7 +189,8 @@ const tomorrow = () => { const d = new Date(Date.now() + 864e5); return new Date
 
 const LIMITS = [[60, "1 hodina"], [90, "1,5 hodiny"], [120, "2 hodiny"], [180, "3 hodiny"], [240, "4 hodiny"]];
 
-// "I do not know where to go"
+// "I do not know where to go": hidden for now, it does not work reliably
+const SHOW_IDEAS = false;
 function Ideas({ party, pay, people, onPick }) {
   const [q, setQ] = useState({ start: null, via: null, date: tomorrow(), time: "08:00", minutes: 120 });
   const [found, setFound] = useState(null);
@@ -304,9 +305,9 @@ function App() {
       onChange=${changed((n) => setParty({ ...party, [id]: n }))} />`)}</div>
     <p class="muted">Děti do 6 let, vodicí a asistenční psi a psi v přepravce jezdí většinou zdarma, nezadávej je. In Karta platí jen pro dospělé; děti, studenti a senioři mají vlastní slevu.</p>
     <h2>Kudy</h2>
-    <div class="modes"><button aria-pressed=${mode === "trip"} onClick=${() => setMode("trip")}>Vím, kam jedu</button>
+    ${SHOW_IDEAS && html`<div class="modes"><button aria-pressed=${mode === "trip"} onClick=${() => setMode("trip")}>Vím, kam jedu</button>
       <button aria-pressed=${mode === "ideas"} onClick=${() => setMode("ideas")}>Nevím, kam jet</button></div>
-    <div hidden=${mode !== "ideas"}><${Ideas} party=${party} pay=${pay} people=${people} onPick=${pick} /></div>
+    <div hidden=${mode !== "ideas"}><${Ideas} party=${party} pay=${pay} people=${people} onPick=${pick} /></div>`}
     <div hidden=${mode !== "trip"}>
     ${trips.map((t, i) => html`<${Trip} key=${t.id} trip=${t} index=${i} onChange=${(x) => setTrip(t.id, x)}
       onRemove=${trips.length > 1 && (() => { setResult(null); setTrips(trips.filter((x) => x !== t)); })}

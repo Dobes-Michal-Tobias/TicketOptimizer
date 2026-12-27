@@ -25,7 +25,7 @@ Všechno běží v prohlížeči návštěvníka.
 | `js/coverage.js` | rozdělí cestu na úseky mezi zastávkami a určí, které tarify na nich platí |
 | `js/tariffs.js` | z tarifů vyrobí všechny jízdenky použitelné pro daný výlet |
 | `js/optimizer.js` | vybere nejlevnější sadu, která každému pokryje každý úsek (celočíselné programování, HiGHS) |
-| `js/ideas.js` | „Nevím, kam jet“: celodenní jízdenky kolem startu a stanice, kam se s nimi dá dojet |
+| `js/ideas.js` | „Nevím, kam jet“: celodenní jízdenky kolem startu a stanice, kam se s nimi dá dojet; zatím skryté (`SHOW_IDEAS` v `js/app.js`) |
 | `js/link.js` | odkaz na výlet (všechno je v adrese za `#`, na server se neposílá) |
 | `js/price.js`, `js/worker.js` | načtení dat a sestavení výsledku, mimo hlavní vlákno stránky |
 | `index.html`, `js/app.js`, `style.css` | web (Preact) |
